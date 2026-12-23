@@ -38,7 +38,7 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSe
 const login=document.getElementById('login'),area=document.getElementById('adminArea'),loginStatus=document.getElementById('loginStatus');
 let solicitudes=[];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-async function verifyAdmin(){const {data:{user}}=await db.auth.getUser();if(!user)return false;const {data,error}=await db.rpc('audip_is_admin');return !error&&data===true;}
+async function verifyAdmin(){const {data,error}=await db.rpc('audip_is_admin');if(error)throw error;return data===true;}
 async function refreshAdmin(){document.getElementById('summary').textContent='Cargando…';const {data,error}=await db.from('audip_solicitudes').select('*').order('created_at',{ascending:false}).limit(500);if(error){document.getElementById('summary').textContent='No fue posible cargar las solicitudes: '+error.message;return;}solicitudes=data||[];renderRows();}
 function renderRows(){const q=document.getElementById('search').value.toLowerCase(),st=document.getElementById('filter').value;const rows=solicitudes.filter(x=>(!st||x.estado===st)&&[x.nombre,x.email,x.codigo].some(v=>(v||'').toLowerCase().includes(q)));document.getElementById('summary').textContent=solicitudes.length+' solicitudes cargadas · '+solicitudes.filter(x=>x.estado==='Pendiente').length+' pendientes';document.getElementById('rows').innerHTML=rows.map(x=>'<tr><td>'+esc(x.codigo)+'</td><td>'+esc(x.nombre)+'</td><td>'+esc((x.areas||[]).join(', '))+'</td><td>'+new Date(x.created_at).toLocaleDateString('es-UY')+'</td><td>'+esc(x.estado)+'</td><td><button class="secondary" data-open="'+x.id+'">Ver ficha</button></td></tr>').join('')||'<tr><td colspan="6">No hay solicitudes para mostrar.</td></tr>';}
 async function detail(id){const x=solicitudes.find(r=>r.id===id);if(!x)return;const fields=[['Nombre',x.nombre],['Correo',x.email],['Teléfono',x.telefono],['Fecha de nacimiento',x.fecha_nacimiento],['Localidad',x.localidad],['Áreas',(x.areas||[]).join(', ')],['Estudios',(x.estudios||[]).join(', ')],['Carreras y títulos',x.carreras],['Disciplinas holísticas',x.holistica],['Acreditación',x.acreditacion],['Experiencia',x.experiencia],['Técnicas e instrumental',x.tecnicas],['Motivación',x.motivacion],['Disponibilidad',x.disponibilidad],['Modalidad',x.modalidad]];const files=[...(x.foto_path?[{path:x.foto_path,name:'Fotografía'}]:[]),...(x.documentos||[])],box=document.getElementById('detail');box.innerHTML='<h3>'+esc(x.codigo)+' — '+esc(x.nombre)+'</h3><dl>'+fields.map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v||'—')+'</dd></div>').join('')+'</dl><div class="files" id="files">Preparando archivos…</div><label for="status-'+x.id+'">Estado de la solicitud</label><select id="status-'+x.id+'">'+['Pendiente','En evaluación','Aceptada','No aceptada','Archivada'].map(s=>'<option '+(x.estado===s?'selected':'')+'>'+s+'</option>').join('')+'</select><label for="notes-'+x.id+'">Notas internas</label><textarea id="notes-'+x.id+'">'+esc(x.notas_internas||'')+'</textarea><div class="actions"><button class="primary" id="save-'+x.id+'" type="button">Guardar cambios</button><button class="secondary danger" id="delete-'+x.id+'" type="button">Eliminar solicitud</button></div>';box.classList.add('open');const links=await Promise.all(files.map(async f=>{const {data,error}=await db.storage.from('audip-solicitudes').createSignedUrl(f.path,300);return error?null:'<a target="_blank" rel="noopener" href="'+esc(data.signedUrl)+'">'+esc(f.name||'Archivo')+'</a>';}));document.getElementById('files').innerHTML=links.filter(Boolean).join(' ')||'No hay archivos adjuntos.';
@@ -48,17 +48,51 @@ document.getElementById('delete-'+x.id).onclick=async()=>{if(!confirm('¿Elimina
 login.hidden=false;area.hidden=true;
 const signInButton=document.getElementById('signIn');
 async function signIn(){
- signInButton.disabled=true;loginStatus.textContent='Validando credenciales y permisos…';
+ if(signInButton.disabled)return;
+ signInButton.disabled=true;
+ loginStatus.textContent='Validando credenciales…';
  try{
-  const {error}=await db.auth.signInWithPassword({email:document.getElementById('email').value.trim(),password:document.getElementById('password').value});
-  if(error){loginStatus.textContent='Credenciales incorrectas o no se pudo iniciar sesión.';return;}
-  if(!(await verifyAdmin())){await db.auth.signOut();loginStatus.textContent='Acceso denegado. La cuenta no está autorizada para administrar INGRESOS-AUDIP.';return;}
-  login.hidden=true;area.hidden=false;loginStatus.textContent='';await refreshAdmin();
- }catch(err){await db.auth.signOut();loginStatus.textContent='No se pudo validar el acceso. Intentá nuevamente.';}
- finally{signInButton.disabled=false;}
+  const email=document.getElementById('email').value.trim();
+  const password=document.getElementById('password').value;
+  if(!email||!password){loginStatus.textContent='Ingresá tu correo y contraseña.';return;}
+  const {data,error}=await db.auth.signInWithPassword({email,password});
+  if(error||!data?.user){loginStatus.textContent='No se pudo validar el usuario o la contraseña.';return;}
+  loginStatus.textContent='Comprobando autorización administrativa…';
+  let authorized=false;
+  try{authorized=await verifyAdmin();}catch(authError){console.error('Error verificando administrador:',authError);}
+  if(!authorized){
+   await db.auth.signOut();
+   loginStatus.textContent='Acceso denegado o no se pudo comprobar la autorización. Verificá que la cuenta esté habilitada y probá nuevamente.';
+   return;
+  }
+  // El panel solo se habilita después de autenticar y autorizar la cuenta.
+  area.hidden=false;
+  login.hidden=true;
+  loginStatus.textContent='';
+  await refreshAdmin();
+ }catch(err){
+  console.error('Error de acceso:',err);
+  try{await db.auth.signOut();}catch(_){}
+  area.hidden=true;
+  login.hidden=false;
+  loginStatus.textContent='Error de conexión durante la validación. El panel permanece bloqueado; intentá nuevamente.';
+ }finally{
+  signInButton.disabled=false;
+ }
 }
 signInButton.onclick=signIn;
 document.getElementById('password').addEventListener('keydown',e=>{if(e.key==='Enter')signIn();});
 document.getElementById('logout').onclick=async()=>{await db.auth.signOut();area.hidden=true;login.hidden=false;document.getElementById('password').value='';document.getElementById('email').value='';loginStatus.textContent='Sesión cerrada.';};
+// Si el navegador restaura esta página desde la caché de navegación, volver a exigir credenciales.
+window.addEventListener('pagehide',()=>{area.hidden=true;login.hidden=false;});
+window.addEventListener('pageshow',event=>{
+ if(event.persisted){
+  area.hidden=true;login.hidden=false;
+  document.getElementById('email').value='';
+  document.getElementById('password').value='';
+  loginStatus.textContent='Ingresá nuevamente para acceder al panel.';
+  db.auth.signOut().catch(()=>{});
+ }
+});
 document.getElementById('refresh').onclick=refreshAdmin;document.getElementById('search').oninput=renderRows;document.getElementById('filter').onchange=renderRows;document.getElementById('rows').onclick=e=>{const b=e.target.closest('[data-open]');if(b)detail(b.dataset.open);};
 </script></body></html>
