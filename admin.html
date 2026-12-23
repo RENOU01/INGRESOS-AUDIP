@@ -22,7 +22,7 @@ main{max-width:900px;margin:24px auto 50px}.hero{text-align:center;margin:25px 0
 .ref-active{display:flex;align-items:center;gap:8px;min-height:46px;color:#c9d9e9}.ref-active input{width:18px;min-height:18px}
 @media(max-width:640px){.ref-card{grid-template-columns:1fr}.ref-password{grid-column:auto}}.table th{color:#9fdfff;background:#081629}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.detail{margin-top:16px;padding:16px;background:#071629;border:1px solid var(--line);border-radius:12px;display:none}.detail.open{display:block}.detail dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.detail dt{color:#88abc9;font-size:.8rem}.detail dd{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}.files a{display:inline-block;margin:4px 10px 4px 0;color:#74d9ff}.filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0 16px}.filters .field{min-width:0}.filters label{font-size:.78rem}.filters input,.filters select{min-height:42px}.photo-frame{width:180px;height:220px;display:grid;place-items:center;overflow:hidden;border:1px solid #2b608e;border-radius:12px;background:#06101e;margin:0 0 18px}.photo-frame img{width:100%;height:100%;object-fit:cover}.photo-placeholder{color:#9db2c9;font-size:.9rem;font-weight:800;letter-spacing:.12em;text-align:center}.meta summary{cursor:pointer;color:#9fdfff;font-weight:750;padding:2px}.meta[open] summary{margin-bottom:12px}.meta{padding:12px;border:1px solid #23486a;border-radius:10px;background:#091b30;margin:12px 0}.maintenance{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0}.maintenance .danger{background:#3a1722;border:1px solid #9d4055}.user-admin{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .admin-heading{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:18px}.admin-heading h2{margin:0 0 4px}.admin-heading>.actions{align-items:center;margin-top:0}.admin-heading .role-pill{display:inline-flex;align-items:center;justify-content:center;min-height:42px;line-height:1;padding:4px 12px;align-self:center}
-.admin-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:8px;background:#06101e;border:1px solid var(--line);border-radius:14px;margin:18px 0 22px}
+.admin-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:8px;background:#06101e;border:1px solid var(--line);border-radius:14px;margin:18px 0 22px}
 .admin-tab{min-height:48px;border:1px solid transparent;border-radius:10px;background:transparent;color:#a9c3dc;font:inherit;font-weight:750;cursor:pointer}.admin-tab:hover{background:#102742;color:#fff}.admin-tab.active{background:linear-gradient(100deg,#0877ef,#008ebc);color:#fff;box-shadow:0 5px 18px #007ee533}
 .admin-section{display:none}.admin-section.active{display:block}.section-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:8px 0 18px}.section-heading h2{font-size:1.3rem;margin:4px 0}.section-heading .eyebrow{font-size:.7rem}.section-icon{display:grid;place-items:center;width:44px;height:44px;border:1px solid #2c628d;border-radius:12px;color:#70d8ff;font-weight:800}
 .list-summary{padding:13px 16px;background:#071a2e;border:1px solid #21486b;border-radius:10px;margin:14px 0;color:#b9d8f1;font-weight:650}
@@ -48,6 +48,7 @@ footer{text-align:center;color:#8199b2;font-size:.82rem;padding:25px 0 40px}foot
 <div class="admin-heading"><div><h2>Panel administrativo — INGRESOS AUDIP</h2><p class="status">Sesión: <strong id="currentRole"></strong></p></div><div class="actions"><button class="secondary" id="goHome" type="button">Volver a la página principal</button><span class="role-pill">Área privada</span></div></div>
 <nav class="admin-nav" aria-label="Secciones administrativas">
  <button class="admin-tab active" type="button" data-tab="requestsSection">Solicitudes</button>
+ <button class="admin-tab" type="button" data-tab="historySection" id="historyTab">Historial</button>
  <button class="admin-tab" type="button" data-tab="usersSection" id="usersTab">Usuarios</button>
  <button class="admin-tab" type="button" data-tab="backupSection" id="backupTab">Respaldos</button>
 </nav>
@@ -67,6 +68,13 @@ footer{text-align:center;color:#8199b2;font-size:.82rem;padding:25px 0 40px}foot
  <div class="list-summary" id="summary"></div>
  <div class="table-wrap"><table class="table"><thead><tr><th>Código</th><th>Postulante</th><th>Departamento</th><th>Edad</th><th>Área</th><th>Fecha</th><th>Estado</th><th>Acción</th></tr></thead><tbody id="rows"></tbody></table></div>
  <div class="detail" id="detail"></div>
+</section>
+<section class="admin-section" id="historySection">
+ <div class="section-heading"><div><span class="eyebrow">TRAZABILIDAD</span><h2>Historial de actividad</h2><p class="status">Registro de accesos, cambios, solicitudes, respaldos y restauraciones.</p></div><span class="section-icon">02</span></div>
+ <div class="toolbar"><input id="historySearch" type="search" placeholder="Buscar acción, usuario, código o detalle"><button class="secondary" id="historyRefresh" type="button">Actualizar historial</button></div>
+ <div class="list-summary" id="historySummary">Cargando historial…</div>
+ <div class="table-wrap"><table class="table"><thead><tr><th>Fecha</th><th>Acción</th><th>Usuario</th><th>Rol</th><th>Código</th><th>Detalle</th></tr></thead><tbody id="historyRows"></tbody></table></div>
+ <div class="detail" id="historyDetail"></div>
 </section>
 <section class="admin-section" id="usersSection">
  <div class="section-heading"><div><span class="eyebrow">ACCESOS AL SISTEMA</span><h2>Gestión de usuarios</h2><p class="status">Crear y consultar las cuentas con rol de referente.</p></div><span class="section-icon">02</span></div>
@@ -99,7 +107,7 @@ const SUPABASE_URL='https://yzchktuflfrosqunmbcv.supabase.co';
 const SUPABASE_KEY='sb_publishable_y0y1eHsALwB0ci-2dlV9YA_DTzKoJ9R';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
 const login=document.getElementById('login'),area=document.getElementById('adminArea'),loginStatus=document.getElementById('loginStatus');
-let solicitudes=[],currentRole=null;
+let solicitudes=[],currentRole=null,historyRecords=[];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ageOf=d=>{if(!d)return null;const b=new Date(d+'T00:00:00'),n=new Date();let v=n.getFullYear()-b.getFullYear();if(n.getMonth()<b.getMonth()||(n.getMonth()===b.getMonth()&&n.getDate()<b.getDate()))v--;return Number.isFinite(v)&&v>=0?v:null;};
 const fmtDate=d=>d?new Date(d).toLocaleString('es-UY',{dateStyle:'short',timeStyle:'medium',timeZone:'America/Montevideo'}):'—';
@@ -142,6 +150,32 @@ async function removeReferente(card){
  }catch(err){status.textContent='No se pudo completar: '+(err.message||'Error desconocido');button.disabled=false;}
 }
 async function audit(action,solicitud=null,detail={}){try{await db.rpc('audip_registrar_evento',{p_accion:action,p_detalle:detail,p_solicitud_id:solicitud?.id||null,p_codigo:solicitud?.codigo||null});}catch(e){console.warn('No se pudo registrar evento:',e);}}
+async function loadHistory(){
+ const summary=document.getElementById('historySummary'),body=document.getElementById('historyRows');
+ summary.textContent='Cargando historial…';body.innerHTML='';
+ if(currentRole!=='administrador'){summary.textContent='Acceso exclusivo para administradores.';return;}
+ try{
+  let all=[],from=0,page=500;
+  while(true){
+   const {data,error}=await db.from('audip_historial').select('*').order('created_at',{ascending:false}).range(from,from+page-1);
+   if(error)throw error;
+   all=all.concat(data||[]);if(!data||data.length<page)break;from+=page;
+  }
+  historyRecords=all;renderHistory();
+ }catch(err){summary.textContent='No se pudo cargar el historial: '+err.message;}
+}
+function renderHistory(){
+ const term=(document.getElementById('historySearch').value||'').trim().toLowerCase();
+ const rows=historyRecords.filter(x=>JSON.stringify(x).toLowerCase().includes(term));
+ document.getElementById('historySummary').textContent=rows.length+' registros mostrados · '+historyRecords.length+' registros almacenados';
+ document.getElementById('historyRows').innerHTML=rows.map(x=>'<tr><td>'+esc(fmtDate(x.created_at))+'</td><td>'+esc(x.accion)+'</td><td>'+esc(x.actor_email||'—')+'</td><td>'+esc(x.actor_role||'—')+'</td><td>'+esc(x.codigo||'—')+'</td><td><button class="secondary" type="button" data-history-detail="'+esc(x.id)+'">Ver detalle</button></td></tr>').join('')||'<tr><td colspan="6">No hay registros que coincidan.</td></tr>';
+}
+document.getElementById('historyRows').addEventListener('click',e=>{
+ const b=e.target.closest('[data-history-detail]');if(!b)return;
+ const item=historyRecords.find(x=>String(x.id)===b.dataset.historyDetail);if(!item)return;
+ const box=document.getElementById('historyDetail');box.classList.add('open');
+ box.innerHTML='<strong>Registro #'+esc(item.id)+'</strong><dl><div><dt>Fecha</dt><dd>'+esc(fmtDate(item.created_at))+'</dd></div><div><dt>Solicitud</dt><dd>'+esc(item.codigo||'—')+'</dd></div><div><dt>Usuario</dt><dd>'+esc(item.actor_email||'—')+'</dd></div><div><dt>Identificador de solicitud</dt><dd>'+esc(item.solicitud_id||'—')+'</dd></div></dl><h3>Detalle completo</h3><pre style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(JSON.stringify(item.detalle||{},null,2))+'</pre>';
+});
 async function refreshAdmin(){
  document.getElementById('summary').textContent='Cargando…';
  const {data,error}=await db.from('audip_solicitudes').select('*').order('created_at',{ascending:false}).limit(2000);
@@ -291,6 +325,7 @@ async function signIn(){
   document.getElementById('userManagement').hidden=currentRole!=='administrador';
   document.getElementById('usersTab').hidden=currentRole!=='administrador';
   document.getElementById('backupTab').hidden=currentRole!=='administrador';
+  document.getElementById('historyTab').hidden=currentRole!=='administrador';
   document.querySelectorAll('.admin-tab').forEach(b=>b.classList.toggle('active',b.dataset.tab==='requestsSection'));
   document.querySelectorAll('.admin-section').forEach(p=>p.classList.toggle('active',p.id==='requestsSection'));
   await audit('Inicio de sesión');if(currentRole==='administrador')await loadReferentes();
@@ -304,11 +339,14 @@ document.querySelectorAll('#logout').forEach(b=>b.onclick=async()=>{await audit(
 window.addEventListener('pagehide',()=>{document.body.classList.remove('admin-mode');area.hidden=true;login.hidden=false;});
 window.addEventListener('pageshow',event=>{if(event.persisted){document.body.classList.remove('admin-mode');area.hidden=true;login.hidden=false;document.getElementById('email').value='';document.getElementById('password').value='';loginStatus.textContent='Ingresá nuevamente para acceder al panel.';db.auth.signOut().catch(()=>{});}});
 document.getElementById('refresh').onclick=refreshAdmin;
+document.getElementById('historyRefresh').onclick=loadHistory;
+document.getElementById('historySearch').addEventListener('input',renderHistory);
 function showAdminTab(id){
- if((id==='usersSection'||id==='backupSection')&&currentRole!=='administrador')return;
+ if((id==='usersSection'||id==='backupSection'||id==='historySection')&&currentRole!=='administrador')return;
  document.querySelectorAll('.admin-tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));
  document.querySelectorAll('.admin-section').forEach(p=>p.classList.toggle('active',p.id===id));
  if(id==='usersSection'&&currentRole==='administrador')loadReferentes();
+ if(id==='historySection'&&currentRole==='administrador')loadHistory();
 }
 document.querySelectorAll('.admin-tab').forEach(b=>b.addEventListener('click',()=>showAdminTab(b.dataset.tab)));
 function showAdminTab(id){
