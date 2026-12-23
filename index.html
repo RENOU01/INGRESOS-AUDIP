@@ -39,7 +39,7 @@ footer{padding:30px 0 44px;text-align:center;color:#8199b2;font-size:.82rem}.adm
 <div class="field"><label for="email">Correo electrónico *</label><input id="email" name="email" type="email" autocomplete="email" required></div>
 <div class="field"><label for="telefono">Teléfono / WhatsApp *</label><input id="telefono" name="telefono" type="tel" autocomplete="tel" required></div>
 <div class="field"><label for="localidad">Localidad / Departamento</label><input id="localidad" name="localidad" autocomplete="address-level2"></div>
-<div class="field"><label for="foto">Fotografía personal</label><input id="foto" name="foto" type="file" accept="image/*"><div class="hint">Formatos de imagen. La carga segura se habilitará con el sistema de recepción.</div></div>
+<div class="field"><label for="foto">Fotografía personal</label><input id="foto" name="foto" type="file" accept="image/*"><div class="hint">Formatos admitidos: JPG, PNG o WebP. Máximo 10 MB.</div></div>
 </div></section>
 <section class="section"><h2><span class="num">02</span> Área de interés</h2><div class="choices">
 <label class="choice"><input type="checkbox" name="areas" value="Ufología"> Ufología</label>
@@ -70,7 +70,7 @@ footer{padding:30px 0 44px;text-align:center;color:#8199b2;font-size:.82rem}.adm
 
 <section class="section admin-panel" id="panelAdmin">
 <h2><span class="num">A</span> Panel administrativo — INGRESOS AUDIP</h2>
-<div id="adminLogin"><p>Acceso reservado exclusivamente a administradores activos de RENOU.</p>
+<div id="adminLogin"><p>Acceso reservado a administradores autorizados de RENOU. Usá la cuenta habilitada para INGRESOS-AUDIP.</p>
 <div class="grid"><div class="field"><label for="adminEmail">Correo electrónico</label><input id="adminEmail" type="email" autocomplete="username"></div><div class="field"><label for="adminPassword">Contraseña</label><input id="adminPassword" type="password" autocomplete="current-password"></div></div>
 <div class="actions" style="margin-top:14px"><button class="primary" id="adminSignIn" type="button">Ingresar</button><p class="status" id="adminStatus" role="status"></p></div></div>
 <div id="adminArea" hidden><div class="admin-toolbar"><input id="adminSearch" type="search" placeholder="Buscar nombre, código o correo"><select id="adminFilter"><option value="">Todos los estados</option><option>Pendiente</option><option>En evaluación</option><option>Aceptada</option><option>No aceptada</option><option>Archivada</option></select><button class="secondary" id="adminRefresh" type="button">Actualizar</button><button class="secondary" id="adminLogout" type="button">Cerrar sesión</button></div>
@@ -80,8 +80,8 @@ footer{padding:30px 0 44px;text-align:center;color:#8199b2;font-size:.82rem}.adm
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
 <script>
-const SUPABASE_URL='https://utpgxsierjklrqnexeqt.supabase.co';
-const SUPABASE_KEY='sb_publishable_9pLLVw8YfmUq1n0ll7fi2Q_Emtpc90e';
+const SUPABASE_URL='https://yzchktuflfrosqunmbcv.supabase.co';
+const SUPABASE_KEY='sb_publishable_y0y1eHsALwB0ci-2dlV9YA_DTzKoJ9R';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const form=document.getElementById('solicitud'),statusEl=document.getElementById('estado'),panel=document.getElementById('panelAdmin');
 document.querySelectorAll('a[href="#administracion"]').forEach(a=>a.addEventListener('click',()=>panel.classList.add('visible')));
@@ -145,8 +145,8 @@ async function detail(id){
 }
 async function verifyAdmin(){
  const {data:{user}}=await db.auth.getUser();if(!user)return false;
- const {data,error}=await db.from('investigadores').select('es_admin,activo').eq('id',user.id).single();
- return !error && data?.es_admin===true && data?.activo===true;
+ const {data,error}=await db.rpc('audip_is_admin');
+ return !error && data===true;
 }
 document.getElementById('adminSignIn').onclick=async()=>{
  adminStatus.textContent='Verificando acceso…';
