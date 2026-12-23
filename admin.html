@@ -168,14 +168,17 @@ function renderHistory(){
  const term=(document.getElementById('historySearch').value||'').trim().toLowerCase();
  const rows=historyRecords.filter(x=>JSON.stringify(x).toLowerCase().includes(term));
  document.getElementById('historySummary').textContent=rows.length+' registros mostrados · '+historyRecords.length+' registros almacenados';
- document.getElementById('historyRows').innerHTML=rows.map(x=>'<tr><td>'+esc(fmtDate(x.created_at))+'</td><td>'+esc(x.accion)+'</td><td>'+esc(x.actor_email||'—')+'</td><td>'+esc(x.actor_role||'—')+'</td><td>'+esc(x.codigo||'—')+'</td><td><button class="secondary" type="button" data-history-detail="'+esc(x.id)+'">Ver detalle</button></td></tr>').join('')||'<tr><td colspan="6">No hay registros que coincidan.</td></tr>';
+ document.getElementById('historyRows').innerHTML=rows.map(x=>'<tr><td>'+esc(fmtDate(x.created_at))+'</td><td>'+esc(x.accion)+'</td><td>'+esc(x.actor_email||'—')+'</td><td>'+esc(x.actor_role||'—')+'</td><td>'+esc(x.codigo||'—')+'</td><td><button class="secondary" type="button" data-history-index="'+historyRecords.indexOf(x)+'">Ver detalle</button></td></tr>').join('')||'<tr><td colspan="6">No hay registros que coincidan.</td></tr>';
 }
-document.getElementById('historyRows').addEventListener('click',e=>{
- const b=e.target.closest('[data-history-detail]');if(!b)return;
- const item=historyRecords.find(x=>String(x.id)===b.dataset.historyDetail);if(!item)return;
- const box=document.getElementById('historyDetail');box.classList.add('open');
- box.innerHTML='<strong>Registro #'+esc(item.id)+'</strong><dl><div><dt>Fecha</dt><dd>'+esc(fmtDate(item.created_at))+'</dd></div><div><dt>Solicitud</dt><dd>'+esc(item.codigo||'—')+'</dd></div><div><dt>Usuario</dt><dd>'+esc(item.actor_email||'—')+'</dd></div><div><dt>Identificador de solicitud</dt><dd>'+esc(item.solicitud_id||'—')+'</dd></div></dl><h3>Detalle completo</h3><pre style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(JSON.stringify(item.detalle||{},null,2))+'</pre>';
-});
+document.getElementById('historyRows').onclick=e=>{
+ const b=e.target.closest('button[data-history-index]');if(!b)return;
+ const index=Number(b.dataset.historyIndex),item=historyRecords[index];if(!Number.isInteger(index)||!item)return;
+ const box=document.getElementById('historyDetail');
+ box.innerHTML='<div class="actions" style="justify-content:space-between;align-items:center"><strong>Registro seleccionado</strong><button class="secondary" id="closeHistoryDetail" type="button">Cerrar detalle</button></div><pre style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:65vh;overflow:auto">'+esc(JSON.stringify(item,null,2))+'</pre>';
+ box.classList.add('open');
+ document.getElementById('closeHistoryDetail').onclick=()=>{box.classList.remove('open');box.innerHTML='';};
+ box.scrollIntoView({behavior:'smooth',block:'nearest'});
+};
 async function refreshAdmin(){
  document.getElementById('summary').textContent='Cargando…';
  const {data,error}=await db.from('audip_solicitudes').select('*').order('created_at',{ascending:false}).limit(2000);
