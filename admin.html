@@ -110,7 +110,7 @@ async function loadReferentes(){
  const {data,error}=await db.rpc('audip_list_referentes');
  if(error){el.textContent='No se pudo cargar el listado: '+error.message;return;}
  if(!(data||[]).length){el.textContent='No hay referentes creados.';return;}
- el.innerHTML='<div class="ref-list">'+data.map(x=>'<article class="ref-card" data-ref-card="'+esc(x.email)+'"><div class="field"><label>Correo electrónico</label><input type="email" data-ref-email value="'+esc(x.email)+'" autocomplete="off"></div><div class="field"><label>Estado de la cuenta</label><label class="ref-active"><input type="checkbox" data-ref-active '+(x.activo?'checked':'')+'> Cuenta activa</label></div><div class="field ref-password"><label>Nueva contraseña (opcional)</label><input type="password" data-ref-password minlength="8" autocomplete="new-password" placeholder="Dejar vacío para no cambiarla"></div><div class="ref-actions"><button class="primary" type="button" data-save-ref>Guardar cambios</button><span class="status" data-ref-status></span></div></article>').join('')+'</div>';
+ el.innerHTML='<div class="ref-list">'+data.map(x=>'<article class="ref-card" data-ref-card="'+esc(x.email)+'"><div class="field"><label>Correo electrónico</label><input type="email" data-ref-email value="'+esc(x.email)+'" autocomplete="off"></div><div class="field"><label>Estado de la cuenta</label><label class="ref-active"><input type="checkbox" data-ref-active '+(x.activo?'checked':'')+'> Cuenta activa</label></div><div class="field ref-password"><label>Nueva contraseña (opcional)</label><input type="password" data-ref-password minlength="8" autocomplete="new-password" placeholder="Dejar vacío para no cambiarla"></div><div class="ref-actions"><button class="primary" type="button" data-save-ref>Guardar cambios</button><button class="danger" type="button" data-remove-ref>Quitar referente</button><span class="status" data-ref-status></span></div></article>').join('')+'</div>';
 }
 async function saveReferente(card){
  const oldEmail=card.dataset.refCard,email=card.querySelector('[data-ref-email]').value.trim().toLowerCase();
@@ -128,6 +128,18 @@ async function saveReferente(card){
   await loadReferentes();
  }catch(err){status.textContent='No se pudo guardar: '+(err.message||'Error desconocido');}
  finally{button.disabled=false;}
+}
+async function removeReferente(card){
+ const email=card.dataset.refCard;
+ if(!confirm('¿Quitar el acceso de referente para '+email+'? Se eliminará también su cuenta de acceso. Esta acción no se puede deshacer.'))return;
+ const status=card.querySelector('[data-ref-status]'),button=card.querySelector('[data-remove-ref]');
+ button.disabled=true;status.textContent='Procesando…';
+ try{
+  const {data,error}=await db.functions.invoke('audip-manage-referente',{body:{action:'remove',email,activo:false}});
+  if(error)throw error;if(data?.error)throw new Error(data.error);
+  await audit('Usuario referente eliminado',null,{email});
+  await loadReferentes();
+ }catch(err){status.textContent='No se pudo completar: '+(err.message||'Error desconocido');button.disabled=false;}
 }
 async function audit(action,solicitud=null,detail={}){try{await db.rpc('audip_registrar_evento',{p_accion:action,p_detalle:detail,p_solicitud_id:solicitud?.id||null,p_codigo:solicitud?.codigo||null});}catch(e){console.warn('No se pudo registrar evento:',e);}}
 async function refreshAdmin(){
@@ -312,7 +324,7 @@ document.getElementById('backup').onclick=makeBackup;
 document.getElementById('restore').onclick=()=>document.getElementById('backupFile').click();
 document.getElementById('backupFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{await restoreBackup(f);}catch(err){alert('No se pudo restaurar el respaldo: '+err.message);}finally{e.target.value='';}};
 document.getElementById('emptyDatabase').onclick=emptyRequests;
-document.getElementById('referenteList').addEventListener('click',e=>{const button=e.target.closest('[data-save-ref]');if(button){const card=button.closest('[data-ref-card]');if(card)saveReferente(card);}});
+document.getElementById('referenteList').addEventListener('click',e=>{const card=e.target.closest('[data-ref-card]');if(!card)return;if(e.target.closest('[data-save-ref]'))saveReferente(card);if(e.target.closest('[data-remove-ref]'))removeReferente(card);});
 document.getElementById('goHome').onclick=()=>{window.location.href='./';};
 document.getElementById('loginHome').onclick=()=>{window.location.href='./';};
 document.getElementById('createReferente').onclick=async()=>{
