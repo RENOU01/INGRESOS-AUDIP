@@ -11,7 +11,7 @@
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 50% -10%,#12315a 0,transparent 55%),var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
 a{color:inherit}.wrap{width:min(1040px,calc(100% - 32px));margin:auto}
 header{padding:18px 0 0}.banner{display:block;width:100%;aspect-ratio:2048/768;object-fit:cover;border:1px solid #164c80;border-radius:16px;box-shadow:0 0 32px #087cff30;background:linear-gradient(120deg,#06142b,#0a3971 55%,#06142b);color:#dff5ff}
-nav{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 2px 22px}.brand{font-weight:750;letter-spacing:.12em;color:#c9eaff}.navlink{border:1px solid #27547e;border-radius:999px;padding:9px 16px;text-decoration:none;font-size:.9rem;color:#c8e7ff}
+nav{display:flex;justify-content:flex-end;align-items:center;gap:12px;padding:16px 2px 22px}.brand{font-weight:750;letter-spacing:.12em;color:#c9eaff}.navlink{border:1px solid #27547e;border-radius:999px;padding:9px 16px;text-decoration:none;font-size:.9rem;color:#c8e7ff}
 .hero{text-align:center;padding:20px 0 34px}.eyebrow{color:var(--cyan);font-size:.78rem;font-weight:800;letter-spacing:.18em;text-transform:uppercase}.hero h1{font-size:clamp(1.8rem,5vw,3rem);line-height:1.1;margin:10px 0 12px}.hero p{max-width:680px;margin:0 auto;color:var(--muted)}
 .notice{border:1px solid #20517d;background:#0a1d34;border-radius:14px;padding:14px 16px;color:#c8e4ff;margin:0 0 22px;font-size:.92rem}
 form{display:grid;gap:18px}.section{background:linear-gradient(145deg,#0d1b2e,#091424);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(16px,3vw,26px);box-shadow:0 12px 35px #0003}.section h2{font-size:1.12rem;margin:0 0 18px;display:flex;align-items:center;gap:10px}.num{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:#0e3761;color:#72dfff;font-size:.85rem}
@@ -25,7 +25,7 @@ footer{padding:30px 0 44px;text-align:center;color:#8199b2;font-size:.82rem}.adm
 <div class="wrap">
 <header>
 <img class="banner" src="assets/banner-audip.webp.png" alt="AUDIP — Asociación Uruguaya de Investigación Paranormal">
-<nav><span class="brand">INGRESOS · AUDIP</span><a class="navlink" href="#solicitud">Iniciar solicitud ↓</a></nav>
+<nav><a class="navlink" href="#administracion">ACCESO ADMINISTRATIVO</a></nav>
 </header>
 <main>
 <section class="hero"><div class="eyebrow">Registro de nuevos integrantes</div><h1>Solicitud de ingreso a AUDIP</h1><p>Completá tus datos y contanos sobre tu formación, conocimientos e interés en la investigación de fenómenos paranormales.</p></section>
@@ -45,7 +45,7 @@ footer{padding:30px 0 44px;text-align:center;color:#8199b2;font-size:.82rem}.adm
 <label class="choice"><input type="checkbox" name="areas" value="Holística"> Holística</label>
 </div></section>
 <section class="section"><h2><span class="num">03</span> Formación y conocimientos</h2><div class="grid">
-<div class="field full"><label for="estudios">Estudios cursados (primarios, secundarios, terciarios y universitarios)</label><textarea id="estudios" name="estudios" placeholder="Indicá instituciones, niveles y años, si corresponde."></textarea></div>
+<div class="field full"><label>Estudios cursados (marcá todos los niveles que correspondan)</label><div class="choices"><label class="choice"><input type="checkbox" name="estudios" value="Primarios"> Primarios</label><label class="choice"><input type="checkbox" name="estudios" value="Secundarios"> Secundarios</label><label class="choice"><input type="checkbox" name="estudios" value="Terciarios"> Terciarios</label><label class="choice"><input type="checkbox" name="estudios" value="Universitarios"> Universitarios</label></div></div>
 <div class="field full"><label for="carreras">Carreras, títulos y especializaciones</label><textarea id="carreras" name="carreras"></textarea></div>
 <div class="field full"><label for="holistica">Disciplinas holísticas, conocimientos o prácticas</label><textarea id="holistica" name="holistica"></textarea></div>
 <div class="field full"><label>¿Contás con títulos o acreditaciones en las áreas mencionadas?</label><div class="choices">
