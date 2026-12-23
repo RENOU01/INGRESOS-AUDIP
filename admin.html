@@ -40,30 +40,8 @@ footer{text-align:center;color:#8199b2;font-size:.82rem;padding:25px 0 40px}foot
 </nav>
 <section class="admin-section active" id="requestsSection">
  <div class="section-heading"><div><span class="eyebrow">GESTIÓN DE INGRESOS</span><h2>Fichas de solicitud</h2><p class="status">Consultar, filtrar y actualizar las postulaciones recibidas.</p></div><span class="section-icon">01</span></div>
-<div class="toolbar"><input id="search" type="search" placeholder="Buscar nombre, código, correo o teléfono"><button class="secondary" id="refresh" type="button">Actualizar</button><button class="secondary" id="logout" type="button">Cerrar sesión</button></div>
-<div class="filters">
- <h2>Crear usuario referente</h2>
- <p class="status">El usuario quedará habilitado para consultar y modificar fichas. No podrá eliminar solicitudes ni gestionar usuarios o respaldos.</p>
- <div class="user-admin">
-  <div class="field"><label for="newUserEmail">Correo electrónico</label><input id="newUserEmail" type="email" autocomplete="off" placeholder="referente@correo.com"></div>
-  <div class="field"><label for="newUserPassword">Contraseña inicial</label><input id="newUserPassword" type="password" autocomplete="new-password" minlength="8" placeholder="Mínimo 8 caracteres"></div>
-  <div class="wide"><button class="primary" id="createReferente" type="button">Crear referente</button><p class="status" id="userStatus" role="status"></p></div>
- </div>
- <h3>Usuarios referentes</h3><div id="referenteList" class="status">Cargando usuarios…</div>
- </section>
- <div class="user-note status">Los referentes pueden consultar y editar fichas. No tienen permisos para administrar cuentas ni operar con respaldos.</div>
-</section>
-<section class="admin-section" id="backupSection">
- <div class="section-heading"><div><span class="eyebrow">PROTECCIÓN DE DATOS</span><h2>Respaldos y mantenimiento</h2><p class="status">Guardar una copia, restaurar información o vaciar las solicitudes.</p></div><span class="section-icon">03</span></div>
- <div class="backup-grid">
-  <article class="backup-card"><div class="backup-number">01</div><h3>Descargar respaldo</h3><p>Genera un archivo con todas las fichas, el historial y los documentos y fotografías adjuntos.</p><button class="primary" id="backup" type="button">Descargar respaldo</button></article>
-  <article class="backup-card"><div class="backup-number">02</div><h3>Cargar respaldo</h3><p>Restaura un archivo de respaldo de INGRESOS-AUDIP. Se solicitará confirmación antes de reemplazar las fichas actuales.</p><button class="secondary" id="restore" type="button">Seleccionar archivo</button><input id="backupFile" type="file" accept=".json,application/json" hidden></article>
-  <article class="backup-card danger-card"><div class="backup-number">03</div><h3>Vaciar solicitudes</h3><p>Elimina todas las fichas y sus archivos adjuntos. Conserva los usuarios y el historial de auditoría.</p><button class="secondary danger" id="emptyDatabase" type="button">Vaciar solicitudes</button></article>
- </div>
- <p class="status">Recomendación: descarga un respaldo antes de realizar operaciones de mantenimiento. Esta operación no elimina el proyecto Supabase ni su estructura.</p>
-</section>
-<div class="toolbar footer-toolbar"><button class="secondary" id="logout" type="button">Cerrar sesión</button></div><input id="search" type="search" placeholder="Buscar nombre, código, correo o teléfono"><button class="secondary" id="refresh" type="button">Actualizar</button><button class="secondary" id="logout" type="button">Cerrar sesión</button></div>
-<div class="filters">
+ <div class="toolbar"><input id="search" type="search" placeholder="Buscar nombre, código, correo o teléfono"><button class="secondary" id="refresh" type="button">Actualizar</button></div>
+ <div class="filters">
  <div class="field"><label for="filterStatus">Estado</label><select id="filterStatus"><option value="">Todos</option><option>Pendiente</option><option>En evaluación</option><option>Aceptada</option><option>No aceptada</option><option>Archivada</option></select></div>
  <div class="field"><label for="filterDepartment">Departamento</label><select id="filterDepartment"><option value="">Todos</option><option>Artigas</option><option>Canelones</option><option>Cerro Largo</option><option>Colonia</option><option>Durazno</option><option>Flores</option><option>Florida</option><option>Lavalleja</option><option>Maldonado</option><option>Montevideo</option><option>Paysandú</option><option>Río Negro</option><option>Rivera</option><option>Rocha</option><option>Salto</option><option>San José</option><option>Soriano</option><option>Tacuarembó</option><option>Treinta y Tres</option></select></div>
  <div class="field"><label for="filterStudy">Estudios</label><select id="filterStudy"><option value="">Todos</option><option>Primarios</option><option>Secundarios</option><option>Terciarios</option><option>Universitarios</option></select></div>
@@ -72,13 +50,34 @@ footer{text-align:center;color:#8199b2;font-size:.82rem;padding:25px 0 40px}foot
  <div class="field"><label for="maxAge">Edad hasta</label><input id="maxAge" type="number" min="0" max="120" placeholder="Máxima"></div>
  <div class="field"><label for="filterAccreditation">Acreditación</label><select id="filterAccreditation"><option value="">Todas</option><option>Sí</option><option>Parcial</option><option>Autodidacta</option></select></div>
  <div class="field"><label for="filterAvailability">Disponibilidad</label><select id="filterAvailability"><option value="">Todas</option><option>Entre semana</option><option>Fines de semana</option><option>Ambos</option><option>Variable</option></select></div>
-</div>
-<div class="list-summary" id="summary"></div>
-<div class="table-wrap"><table class="table"><thead><tr><th>Código</th><th>Postulante</th><th>Departamento</th><th>Edad</th><th>Área</th><th>Fecha</th><th>Estado</th><th>Acción</th></tr></thead><tbody id="rows"></tbody></table></div><div class="detail" id="detail"></div>
+ </div>
+ <div class="list-summary" id="summary"></div>
+ <div class="table-wrap"><table class="table"><thead><tr><th>Código</th><th>Postulante</th><th>Departamento</th><th>Edad</th><th>Área</th><th>Fecha</th><th>Estado</th><th>Acción</th></tr></thead><tbody id="rows"></tbody></table></div>
+ <div class="detail" id="detail"></div>
 </section>
 <section class="admin-section" id="usersSection">
  <div class="section-heading"><div><span class="eyebrow">ACCESOS AL SISTEMA</span><h2>Gestión de usuarios</h2><p class="status">Crear y consultar las cuentas con rol de referente.</p></div><span class="section-icon">02</span></div>
  <section class="section" id="userManagement" hidden>
+  <h2>Crear usuario referente</h2>
+  <p class="status">El referente podrá consultar y modificar fichas. No tendrá acceso a respaldos ni a la eliminación de solicitudes.</p>
+  <div class="user-admin">
+   <div class="field"><label for="newUserEmail">Correo electrónico</label><input id="newUserEmail" type="email" autocomplete="off" placeholder="referente@correo.com"></div>
+   <div class="field"><label for="newUserPassword">Contraseña inicial</label><input id="newUserPassword" type="password" autocomplete="new-password" minlength="8" placeholder="Mínimo 8 caracteres"></div>
+   <div class="wide"><button class="primary" id="createReferente" type="button">Crear referente</button><p class="status" id="userStatus" role="status"></p></div>
+  </div>
+  <h3>Usuarios referentes</h3><div id="referenteList" class="status">Cargando usuarios…</div>
+ </section>
+</section>
+<section class="admin-section" id="backupSection">
+ <div class="section-heading"><div><span class="eyebrow">PROTECCIÓN DE DATOS</span><h2>Respaldos y mantenimiento</h2><p class="status">Guardar una copia, restaurar información o vaciar las solicitudes.</p></div><span class="section-icon">03</span></div>
+ <div class="backup-grid">
+  <article class="backup-card"><div class="backup-number">01</div><h3>Descargar respaldo</h3><p>Genera un archivo con todas las fichas, el historial y los documentos y fotografías adjuntos.</p><button class="primary" id="backup" type="button">Descargar respaldo</button></article>
+  <article class="backup-card"><div class="backup-number">02</div><h3>Cargar respaldo</h3><p>Restaura un archivo de respaldo de INGRESOS-AUDIP. Se solicitará confirmación antes de reemplazar las fichas actuales.</p><button class="secondary" id="restore" type="button">Seleccionar archivo</button><input id="backupFile" type="file" accept=".json,application/json" hidden></article>
+  <article class="backup-card danger-card"><div class="backup-number">03</div><h3>Vaciar solicitudes</h3><p>Elimina todas las fichas y sus archivos adjuntos. Conserva los usuarios y el historial de auditoría.</p><button class="secondary danger" id="emptyDatabase" type="button">Vaciar solicitudes</button></article>
+ </div>
+ <p class="status">Recomendación: descarga un respaldo antes de realizar operaciones de mantenimiento. Esto no elimina el proyecto Supabase ni su estructura.</p>
+</section>
+<div class="toolbar footer-toolbar"><button class="secondary" id="logout" type="button">Cerrar sesión</button></div>
 </main><footer>Asociación Uruguaya de Investigación Paranormal · AUDIP<br><a href="./">Volver al formulario de ingreso</a></footer>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
@@ -222,6 +221,13 @@ document.querySelectorAll('#logout').forEach(b=>b.onclick=async()=>{await audit(
 window.addEventListener('pagehide',()=>{document.body.classList.remove('admin-mode');area.hidden=true;login.hidden=false;});
 window.addEventListener('pageshow',event=>{if(event.persisted){document.body.classList.remove('admin-mode');area.hidden=true;login.hidden=false;document.getElementById('email').value='';document.getElementById('password').value='';loginStatus.textContent='Ingresá nuevamente para acceder al panel.';db.auth.signOut().catch(()=>{});}});
 document.getElementById('refresh').onclick=refreshAdmin;
+function showAdminTab(id){
+ if((id==='usersSection'||id==='backupSection')&&currentRole!=='administrador')return;
+ document.querySelectorAll('.admin-tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));
+ document.querySelectorAll('.admin-section').forEach(p=>p.classList.toggle('active',p.id===id));
+ if(id==='usersSection'&&currentRole==='administrador')loadReferentes();
+}
+document.querySelectorAll('.admin-tab').forEach(b=>b.addEventListener('click',()=>showAdminTab(b.dataset.tab)));
 function showAdminTab(id){
  if((id==='usersSection'||id==='backupSection')&&currentRole!=='administrador')return;
  document.querySelectorAll('.admin-tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));
