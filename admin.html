@@ -71,6 +71,7 @@ const fmtDate=d=>d?new Date(d).toLocaleString('es-UY',{dateStyle:'short',timeSty
 const filePaths=x=>[...(x.foto_path?[x.foto_path]:[]),...((x.documentos||[]).map(f=>f.path).filter(Boolean))];
 async function getRole(){const {data,error}=await db.rpc('audip_my_role');if(error)throw error;return data==='administrador'||data==='referente'?data:null;}
 async function loadReferentes(){const el=document.getElementById('referenteList');const {data,error}=await db.rpc('audip_list_referentes');if(error){el.textContent='No se pudo cargar el listado: '+error.message;return;}el.innerHTML=(data||[]).map(x=>'<p>'+esc(x.email)+' — '+(x.activo?'Activo':'Inactivo')+'</p>').join('')||'No hay referentes creados.';}
+async function audit(action,solicitud=null,detail={}){try{await db.rpc('audip_registrar_evento',{p_accion:action,p_detalle:detail,p_solicitud_id:solicitud?.id||null,p_codigo:solicitud?.codigo||null});}catch(e){console.warn('No se pudo registrar evento:',e);}}
 async function refreshAdmin(){
  document.getElementById('summary').textContent='Cargando…';
  const {data,error}=await db.from('audip_solicitudes').select('*').order('created_at',{ascending:false}).limit(2000);
@@ -98,6 +99,7 @@ async function signedFile(path){
 }
 async function detail(id){
  const x=solicitudes.find(r=>r.id===id);if(!x)return;
+ await audit('Consulta de ficha',x);
  const age=ageOf(x.fecha_nacimiento);
  const fields=[['Nombre',x.nombre],['Correo',x.email],['Teléfono',x.telefono],['Fecha de nacimiento',x.fecha_nacimiento],['Edad actual',age===null?'No disponible':age+' años'],['Localidad',x.localidad],['Departamento',x.departamento],['Fecha y hora de ingreso',fmtDate(x.created_at)],['Última actualización',fmtDate(x.updated_at)],['Áreas',(x.areas||[]).join(', ')],['Estudios',(x.estudios||[]).join(', ')],['Carreras y títulos',x.carreras],['Disciplinas holísticas',x.holistica],['Acreditación',x.acreditacion],['Experiencia',x.experiencia],['Técnicas e instrumental',x.tecnicas],['Motivación',x.motivacion],['Disponibilidad',x.disponibilidad],['Modalidad',x.modalidad],['Consentimiento',x.consentimiento?'Sí':'No']];
  const editable=[['nombre','Nombre',x.nombre],['email','Correo electrónico',x.email],['telefono','Celular',x.telefono],['fecha_nacimiento','Fecha de nacimiento',x.fecha_nacimiento,'date'],['localidad','Localidad',x.localidad],['departamento','Departamento',x.departamento],['areas','Áreas (separadas por coma)',(x.areas||[]).join(', ')],['estudios','Estudios (separados por coma)',(x.estudios||[]).join(', ')],['carreras','Carreras y títulos',x.carreras],['holistica','Disciplinas holísticas',x.holistica],['acreditacion','Acreditación',x.acreditacion],['experiencia','Experiencia',x.experiencia],['tecnicas','Técnicas e instrumental',x.tecnicas],['motivacion','Motivación',x.motivacion],['disponibilidad','Disponibilidad',x.disponibilidad],['modalidad','Modalidad',x.modalidad]];
@@ -113,7 +115,7 @@ async function detail(id){
   const value=k=>document.querySelector('[data-edit="'+k+'"]').value.trim()||null;
   const payload={nombre:value('nombre'),email:value('email'),telefono:value('telefono'),fecha_nacimiento:value('fecha_nacimiento'),localidad:value('localidad'),departamento:value('departamento'),areas:value('areas')?value('areas').split(',').map(v=>v.trim()).filter(Boolean):[],estudios:value('estudios')?value('estudios').split(',').map(v=>v.trim()).filter(Boolean):[],carreras:value('carreras'),holistica:value('holistica'),acreditacion:value('acreditacion'),experiencia:value('experiencia'),tecnicas:value('tecnicas'),motivacion:value('motivacion'),disponibilidad:value('disponibilidad'),modalidad:value('modalidad'),estado,notas_internas:notas,updated_by:data.user.id,updated_at:new Date().toISOString()};
   const {error}=await db.from('audip_solicitudes').update(payload).eq('id',x.id);
-  if(error){alert('No se pudo guardar: '+error.message);return;}await refreshAdmin();detail(x.id);
+  if(error){alert('No se pudo guardar: '+error.message);return;}await audit('Ficha modificada',x,{campos:['datos personales','formación','experiencia','estado','notas internas']});await refreshAdmin();detail(x.id);
  };
  if(currentRole==='administrador')document.getElementById('delete-'+x.id).onclick=async()=>{
   if(!confirm('¿Eliminar definitivamente la ficha '+x.codigo+' y sus archivos adjuntos? Esta acción no se puede deshacer.'))return;
@@ -121,7 +123,7 @@ async function detail(id){
   const {error}=await db.from('audip_solicitudes').delete().eq('id',x.id);
   if(error){alert('No se pudo eliminar: '+error.message);return;}
   if(paths.length){const {error:fileError}=await db.storage.from('audip-solicitudes').remove(paths);if(fileError)alert('La ficha se eliminó, pero algunos archivos no pudieron borrarse: '+fileError.message);}
-  box.classList.remove('open');await refreshAdmin();
+  await audit('Eliminación de ficha',x,{archivos:paths.length});box.classList.remove('open');await refreshAdmin();
  };
 }
 function blobToBase64(blob){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result).split(',')[1]);r.onerror=reject;r.readAsDataURL(blob);});}
@@ -136,7 +138,7 @@ async function makeBackup(){
   const backup={format:'INGRESOS-AUDIP-BACKUP',version:1,created_at:new Date().toISOString(),project:'INGRESOS-AUDIP',solicitudes:allRequests,historial:history,files};
   const blob=new Blob([JSON.stringify(backup)],{type:'application/json'}),url=URL.createObjectURL(blob),link=document.createElement('a');
   link.href=url;link.download='respaldo-ingresos-audip-'+new Date().toISOString().slice(0,10)+'.json';link.click();URL.revokeObjectURL(url);
-  alert('Respaldo descargado. Guardalo en un lugar seguro.');
+  await audit('Respaldo descargado',null,{solicitudes:allRequests.length,archivos:files.length});alert('Respaldo descargado. Guardalo en un lugar seguro.');
  }catch(err){alert('No se pudo generar el respaldo completo: '+err.message);}
  finally{button.disabled=false;}
 }
@@ -156,7 +158,7 @@ async function restoreBackup(file){
  for(let i=0;i<historyRows.length;i+=chunk){const {error}=await db.from('audip_historial').insert(historyRows.slice(i,i+chunk));if(error)throw new Error('Fichas restauradas, pero no se pudo importar una parte del historial: '+error.message);}
  const backupPaths=new Set(b.files.map(f=>f.path)),remove=currentPaths.filter(p=>!backupPaths.has(p));
  if(remove.length){const {error}=await db.storage.from('audip-solicitudes').remove(remove);if(error)alert('Datos restaurados; algunos archivos antiguos no pudieron eliminarse.');}
- await refreshAdmin();alert('Restauración finalizada.');
+ await audit('Restauración de respaldo',null,{solicitudes:b.solicitudes.length,archivos:b.files.length});await refreshAdmin();alert('Restauración finalizada.');
 }
 async function emptyRequests(){
  if(!confirm('Esto eliminará todas las fichas y todos sus archivos adjuntos. Se conservará el historial de auditoría, los usuarios y la estructura de la base de datos. ¿Deseás continuar?'))return;
@@ -164,7 +166,7 @@ async function emptyRequests(){
  const paths=[...new Set(solicitudes.flatMap(filePaths))];
  const {error}=await db.from('audip_solicitudes').delete().not('id','is',null);if(error){alert('No se pudieron eliminar las fichas: '+error.message);return;}
  if(paths.length){const {error:fileError}=await db.storage.from('audip-solicitudes').remove(paths);if(fileError)alert('Se eliminaron las fichas, pero algunos archivos quedaron en Storage: '+fileError.message);}
- document.getElementById('detail').classList.remove('open');await refreshAdmin();alert('Las solicitudes fueron eliminadas. Se conservó el historial.');
+ await audit('Vaciar solicitudes',null,{eliminadas:solicitudes.length});document.getElementById('detail').classList.remove('open');await refreshAdmin();alert('Las solicitudes fueron eliminadas. Se conservó el historial.');
 }
 // Estado inicial obligatorio: solo se muestra el formulario de credenciales.
 login.hidden=false;area.hidden=true;
@@ -184,14 +186,14 @@ async function signIn(){
   document.getElementById('currentRole').textContent=currentRole==='administrador'?'Administrador':'Referente';
   document.getElementById('userManagement').hidden=currentRole!=='administrador';
   ['backup','restore','emptyDatabase'].forEach(id=>document.getElementById(id).hidden=currentRole!=='administrador');
-  if(currentRole==='administrador')await loadReferentes();
+  await audit('Inicio de sesión');if(currentRole==='administrador')await loadReferentes();
   await refreshAdmin();
  }catch(err){console.error(err);try{await db.auth.signOut();}catch(_){}area.hidden=true;login.hidden=false;loginStatus.textContent='Error de conexión. El panel permanece bloqueado.';}
  finally{signInButton.disabled=false;}
 }
 signInButton.onclick=signIn;
 document.getElementById('password').addEventListener('keydown',e=>{if(e.key==='Enter')signIn();});
-document.getElementById('logout').onclick=async()=>{await db.auth.signOut();currentRole=null;document.body.classList.remove('admin-mode');area.hidden=true;login.hidden=false;document.getElementById('password').value='';document.getElementById('email').value='';loginStatus.textContent='Sesión cerrada.';};
+document.getElementById('logout').onclick=async()=>{await audit('Cierre de sesión');await db.auth.signOut();currentRole=null;document.body.classList.remove('admin-mode');area.hidden=true;login.hidden=false;document.getElementById('password').value='';document.getElementById('email').value='';loginStatus.textContent='Sesión cerrada.';};
 window.addEventListener('pagehide',()=>{document.body.classList.remove('admin-mode');area.hidden=true;login.hidden=false;});
 window.addEventListener('pageshow',event=>{if(event.persisted){document.body.classList.remove('admin-mode');area.hidden=true;login.hidden=false;document.getElementById('email').value='';document.getElementById('password').value='';loginStatus.textContent='Ingresá nuevamente para acceder al panel.';db.auth.signOut().catch(()=>{});}});
 document.getElementById('refresh').onclick=refreshAdmin;
@@ -210,6 +212,7 @@ document.getElementById('createReferente').onclick=async()=>{
   const {data,error}=await db.functions.invoke('audip-create-referente',{body:{email,password}});
   if(error)throw error;if(data?.error)throw new Error(data.error);
   userStatus.textContent='Usuario referente creado correctamente.';
+  await audit('Usuario referente creado',null,{email});
   document.getElementById('newUserEmail').value='';document.getElementById('newUserPassword').value='';
   await loadReferentes();
  }catch(err){userStatus.textContent='No se pudo crear el usuario: '+(err.message||'Error desconocido');}
