@@ -27,7 +27,7 @@ footer{padding:30px 0 44px;text-align:center;color:#8199b2;font-size:.82rem}.adm
 <div class="wrap">
 <header>
 <img class="banner" src="assets/banner-audip.webp.png" alt="AUDIP — Asociación Uruguaya de Investigación Paranormal">
-<nav><a class="navlink" href="#administracion">ACCESO ADMINISTRATIVO</a></nav>
+<nav><a class="navlink" href="admin.html">ACCESO ADMINISTRATIVO</a></nav>
 </header>
 <main>
 <section class="hero"><div class="eyebrow">Registro de nuevos integrantes</div><h1>Solicitud de ingreso a AUDIP</h1><p>Completá tus datos y contanos sobre tu formación, conocimientos e interés en la investigación de fenómenos paranormales.</p></section>
@@ -68,14 +68,8 @@ footer{padding:30px 0 44px;text-align:center;color:#8199b2;font-size:.82rem}.adm
 <div class="actions"><button class="primary" type="submit">Enviar solicitud</button><p class="status" id="estado">Tus datos y documentos serán tratados de forma confidencial. Los campos marcados con * son obligatorios.</p></div>
 </form>
 
-<section class="section admin-panel" id="panelAdmin">
-<h2><span class="num">A</span> Panel administrativo — INGRESOS AUDIP</h2>
-<div id="adminLogin"><p>Acceso reservado a administradores autorizados de RENOU. Usá la cuenta habilitada para INGRESOS-AUDIP.</p>
-<div class="grid"><div class="field"><label for="adminEmail">Correo electrónico</label><input id="adminEmail" type="email" autocomplete="username"></div><div class="field"><label for="adminPassword">Contraseña</label><input id="adminPassword" type="password" autocomplete="current-password"></div></div>
-<div class="actions" style="margin-top:14px"><button class="primary" id="adminSignIn" type="button">Ingresar</button><p class="status" id="adminStatus" role="status"></p></div></div>
-<div id="adminArea" hidden><div class="admin-toolbar"><input id="adminSearch" type="search" placeholder="Buscar nombre, código o correo"><select id="adminFilter"><option value="">Todos los estados</option><option>Pendiente</option><option>En evaluación</option><option>Aceptada</option><option>No aceptada</option><option>Archivada</option></select><button class="secondary" id="adminRefresh" type="button">Actualizar</button><button class="secondary" id="adminLogout" type="button">Cerrar sesión</button></div>
-<p class="status" id="adminSummary"></p><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Código</th><th>Postulante</th><th>Área</th><th>Fecha</th><th>Estado</th><th>Acción</th></tr></thead><tbody id="adminRows"></tbody></table></div><div class="admin-detail" id="adminDetail"></div></div></section></main>
-<footer>Asociación Uruguaya de Investigación Paranormal · AUDIP<br><a class="admin" href="#administracion" id="adminLink">Acceso administrativo</a><span id="administracion"></span></footer>
+</main>
+<footer>Asociación Uruguaya de Investigación Paranormal · AUDIP<br><a class="admin" href="admin.html" id="adminLink">Acceso administrativo</a><span id="administracion"></span></footer>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
@@ -84,7 +78,7 @@ const SUPABASE_URL='https://yzchktuflfrosqunmbcv.supabase.co';
 const SUPABASE_KEY='sb_publishable_y0y1eHsALwB0ci-2dlV9YA_DTzKoJ9R';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const form=document.getElementById('solicitud'),statusEl=document.getElementById('estado'),panel=document.getElementById('panelAdmin');
-document.querySelectorAll('a[href="#administracion"]').forEach(a=>a.addEventListener('click',()=>panel.classList.add('visible')));
+document.querySelectorAll('a[href="admin.html"]').forEach(a=>a.addEventListener('click',()=>panel.classList.add('visible')));
 const selected=name=>Array.from(form.querySelectorAll('input[name="'+name+'"]:checked')).map(x=>x.value);
 const uploadedPaths=[];
 async function uploadPrivate(file,kind){
@@ -111,56 +105,5 @@ form.addEventListener('submit',async e=>{
  }catch(err){console.error(err);if(uploadedPaths.length){const {error:cleanupError}=await db.storage.from('audip-solicitudes').remove(uploadedPaths);if(cleanupError)console.error('No se pudieron limpiar archivos temporales:',cleanupError);}uploadedPaths.length=0;statusEl.textContent='No se pudo enviar la solicitud: '+(err.message||'Error de conexión')+'. Intentá nuevamente.';statusEl.style.color='#ffb6c1';}
  finally{submit.disabled=false;}
 });
-const loginBox=document.getElementById('adminLogin'),adminArea=document.getElementById('adminArea'),adminStatus=document.getElementById('adminStatus');
-let solicitudes=[];
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-async function refreshAdmin(){
- document.getElementById('adminSummary').textContent='Cargando…';
- const {data,error}=await db.from('audip_solicitudes').select('*').order('created_at',{ascending:false}).limit(500);
- if(error){document.getElementById('adminSummary').textContent='No fue posible cargar las solicitudes: '+error.message;return;}
- solicitudes=data||[];renderRows();
-}
-function renderRows(){
- const q=document.getElementById('adminSearch').value.toLowerCase(),st=document.getElementById('adminFilter').value;
- const rows=solicitudes.filter(x=>(!st||x.estado===st)&&[x.nombre,x.email,x.codigo].some(v=>(v||'').toLowerCase().includes(q)));
- document.getElementById('adminSummary').textContent=solicitudes.length+' solicitudes cargadas · '+solicitudes.filter(x=>x.estado==='Pendiente').length+' pendientes';
- document.getElementById('adminRows').innerHTML=rows.map(x=>'<tr><td>'+esc(x.codigo)+'</td><td>'+esc(x.nombre)+'</td><td>'+esc((x.areas||[]).join(', '))+'</td><td>'+new Date(x.created_at).toLocaleDateString('es-UY')+'</td><td>'+esc(x.estado)+'</td><td><button class="secondary" data-open="'+x.id+'">Ver ficha</button></td></tr>').join('')||'<tr><td colspan="6">No hay solicitudes para mostrar.</td></tr>';
-}
-async function detail(id){
- const x=solicitudes.find(r=>r.id===id);if(!x)return;
- const fields=[['Nombre',x.nombre],['Correo',x.email],['Teléfono',x.telefono],['Fecha de nacimiento',x.fecha_nacimiento],['Localidad',x.localidad],['Áreas',(x.areas||[]).join(', ')],['Estudios',(x.estudios||[]).join(', ')],['Carreras y títulos',x.carreras],['Disciplinas holísticas',x.holistica],['Acreditación',x.acreditacion],['Experiencia',x.experiencia],['Técnicas e instrumental',x.tecnicas],['Motivación',x.motivacion],['Disponibilidad',x.disponibilidad],['Modalidad',x.modalidad]];
- const files=[...(x.foto_path?[{path:x.foto_path,name:'Fotografía'}]:[]),...(x.documentos||[])],box=document.getElementById('adminDetail');
- box.innerHTML='<h3>'+esc(x.codigo)+' — '+esc(x.nombre)+'</h3><dl>'+fields.map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v||'—')+'</dd></div>').join('')+'</dl><div class="file-links" id="adminFiles">Preparando archivos…</div><label for="status-'+x.id+'">Estado de la solicitud</label><select id="status-'+x.id+'">'+['Pendiente','En evaluación','Aceptada','No aceptada','Archivada'].map(s=>'<option '+(x.estado===s?'selected':'')+'>'+s+'</option>').join('')+'</select><label for="notes-'+x.id+'" style="margin-top:10px">Notas internas</label><textarea id="notes-'+x.id+'">'+esc(x.notas_internas||'')+'</textarea><div class="admin-actions" style="margin-top:12px"><button class="primary" id="save-'+x.id+'" type="button">Guardar cambios</button><button class="secondary danger" id="delete-'+x.id+'" type="button">Eliminar solicitud</button></div>';
- box.classList.add('open');
- const links=await Promise.all(files.map(async f=>{const {data,error}=await db.storage.from('audip-solicitudes').createSignedUrl(f.path,300);return error?null:'<a target="_blank" rel="noopener" href="'+esc(data.signedUrl)+'">'+esc(f.name||'Archivo')+'</a>';}));
- document.getElementById('adminFiles').innerHTML=links.filter(Boolean).join(' ')||'No hay archivos adjuntos.';
- document.getElementById('save-'+x.id).onclick=async()=>{
-  const estado=document.getElementById('status-'+x.id).value,notas=document.getElementById('notes-'+x.id).value,{data:{user}}=await db.auth.getUser();
-  const {error}=await db.from('audip_solicitudes').update({estado,notas_internas:notas,updated_by:user.id,updated_at:new Date().toISOString()}).eq('id',x.id);
-  if(error){alert('No se pudo guardar: '+error.message);return;}await refreshAdmin();detail(x.id);
- };
- document.getElementById('delete-'+x.id).onclick=async()=>{
-  if(!confirm('¿Eliminar definitivamente la solicitud '+x.codigo+'?'))return;
-  const {error}=await db.from('audip_solicitudes').delete().eq('id',x.id);
-  if(error){alert('No se pudo eliminar: '+error.message);return;}box.classList.remove('open');await refreshAdmin();
- };
-}
-async function verifyAdmin(){
- const {data:{user}}=await db.auth.getUser();if(!user)return false;
- const {data,error}=await db.rpc('audip_is_admin');
- return !error && data===true;
-}
-document.getElementById('adminSignIn').onclick=async()=>{
- adminStatus.textContent='Verificando acceso…';
- const {error}=await db.auth.signInWithPassword({email:document.getElementById('adminEmail').value.trim(),password:document.getElementById('adminPassword').value});
- if(error){adminStatus.textContent='No se pudo iniciar sesión. Verificá tus credenciales.';return;}
- if(!(await verifyAdmin())){await db.auth.signOut();adminStatus.textContent='Acceso denegado. Solo administradores activos de RENOU.';return;}
- panel.classList.add('visible');loginBox.hidden=true;adminArea.hidden=false;await refreshAdmin();
-};
-document.getElementById('adminLogout').onclick=async()=>{await db.auth.signOut();adminArea.hidden=true;loginBox.hidden=false;document.getElementById('adminPassword').value='';};
-document.getElementById('adminRefresh').onclick=refreshAdmin;
-document.getElementById('adminSearch').oninput=renderRows;document.getElementById('adminFilter').onchange=renderRows;
-document.getElementById('adminRows').onclick=e=>{const b=e.target.closest('[data-open]');if(b)detail(b.dataset.open);};
-(async()=>{const {data}=await db.auth.getSession();if(data.session){if(await verifyAdmin()){panel.classList.add('visible');loginBox.hidden=true;adminArea.hidden=false;await refreshAdmin();}else{await db.auth.signOut();}}})();
 </script></body>
 </html>
