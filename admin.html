@@ -349,13 +349,6 @@ function showAdminTab(id){
  if(id==='historySection'&&currentRole==='administrador')loadHistory();
 }
 document.querySelectorAll('.admin-tab').forEach(b=>b.addEventListener('click',()=>showAdminTab(b.dataset.tab)));
-function showAdminTab(id){
- if((id==='usersSection'||id==='backupSection')&&currentRole!=='administrador')return;
- document.querySelectorAll('.admin-tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));
- document.querySelectorAll('.admin-section').forEach(p=>p.classList.toggle('active',p.id===id));
- if(id==='usersSection'&&currentRole==='administrador')loadReferentes();
-}
-document.querySelectorAll('.admin-tab').forEach(b=>b.addEventListener('click',()=>showAdminTab(b.dataset.tab)));
 ['search','filterStatus','filterDepartment','filterStudy','filterArea','minAge','maxAge','filterAccreditation','filterAvailability'].forEach(id=>{document.getElementById(id).addEventListener('input',renderRows);document.getElementById(id).addEventListener('change',renderRows);});
 document.getElementById('rows').onclick=e=>{const b=e.target.closest('[data-open]');if(b)detail(b.dataset.open);};
 document.getElementById('backup').onclick=makeBackup;
