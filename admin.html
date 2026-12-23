@@ -294,7 +294,12 @@ async function restoreBackup(file){
  if(restoredIds.length)deleteQuery=deleteQuery.not('id','in','('+restoredIds.join(',')+')');
  const {error:delError}=await deleteQuery;if(delError)throw delError;
  const historyRows=b.historial.map(({id,...rest})=>rest);
- for(let i=0;i<historyRows.length;i+=chunk){const {error}=await db.from('audip_historial').insert(historyRows.slice(i,i+chunk));if(error)throw new Error('Fichas restauradas, pero no se pudo importar una parte del historial: '+error.message);}
+ const {data:existingHistory,error:historyReadError}=await db.from('audip_historial').select('created_at,accion,actor_id,actor_email,actor_role,solicitud_id,codigo,detalle');
+ if(historyReadError)throw new Error('Las fichas se restauraron, pero no se pudo comprobar el historial existente: '+historyReadError.message);
+ const historyKey=x=>JSON.stringify([x.created_at,x.accion,x.actor_id,x.actor_email,x.actor_role,x.solicitud_id,x.codigo,x.detalle]);
+ const existingKeys=new Set((existingHistory||[]).map(historyKey));
+ const missingHistory=historyRows.filter(x=>{const key=historyKey(x);if(existingKeys.has(key))return false;existingKeys.add(key);return true;});
+ for(let i=0;i<missingHistory.length;i+=chunk){const {error}=await db.from('audip_historial').insert(missingHistory.slice(i,i+chunk));if(error)throw new Error('Fichas restauradas, pero no se pudo importar una parte del historial: '+error.message);}
  const backupPaths=new Set(b.files.map(f=>f.path)),remove=currentPaths.filter(p=>!backupPaths.has(p));
  if(remove.length){const {error}=await db.storage.from('audip-solicitudes').remove(remove);if(error)alert('Datos restaurados; algunos archivos antiguos no pudieron eliminarse.');}
  await audit('Restauración de respaldo',null,{solicitudes:b.solicitudes.length,archivos:b.files.length});await refreshAdmin();alert('Restauración finalizada.');
