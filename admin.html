@@ -5,7 +5,7 @@
 <title>Acceso administrativo | AUDIP</title>
 <style>
 :root{color-scheme:dark;--bg:#050b16;--panel:#0b1729;--line:#1b3c61;--blue:#168cff;--cyan:#39d7ff;--text:#edf6ff;--muted:#9db2c9}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -10%,#12315a 0,transparent 55%),var(--bg);color:var(--text);font:16px/1.55 system-ui,Segoe UI,Arial,sans-serif}.wrap{width:min(1040px,calc(100% - 28px));margin:auto}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:radial-gradient(ellipse at 50% -10%,#12315a 0,transparent 55%),var(--bg);color:var(--text);font:16px/1.55 system-ui,Segoe UI,Arial,sans-serif}.wrap{width:min(1040px,calc(100% - 28px));margin:auto}
 header{padding:18px 0}.banner{display:block;width:100%;aspect-ratio:2048/768;object-fit:cover;border:1px solid #164c80;border-radius:16px;background:#06142b}
 main{max-width:900px;margin:24px auto 50px}.hero{text-align:center;margin:25px 0}.eyebrow{color:var(--cyan);font-size:.78rem;font-weight:800;letter-spacing:.18em}.hero h1{font-size:clamp(1.8rem,5vw,2.6rem);margin:8px 0}.hero p{color:var(--muted);margin:0}
 .section{background:linear-gradient(145deg,#0d1b2e,#091424);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,26px);margin:18px 0}.section h2{font-size:1.12rem;margin:0 0 18px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.field{min-width:0}label{display:block;font-size:.88rem;color:#c9d9e9;margin:0 0 7px}input,select,textarea{width:100%;min-height:46px;border:1px solid #294867;border-radius:10px;background:#06101e;color:var(--text);padding:11px 12px;font:inherit}input:focus,select:focus,textarea:focus{outline:2px solid #39d7ff55;border-color:var(--cyan)}
@@ -34,7 +34,7 @@ footer{text-align:center;color:#8199b2;font-size:.82rem;padding:25px 0 40px}foot
 <script>
 const SUPABASE_URL='https://yzchktuflfrosqunmbcv.supabase.co';
 const SUPABASE_KEY='sb_publishable_y0y1eHsALwB0ci-2dlV9YA_DTzKoJ9R';
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
 const login=document.getElementById('login'),area=document.getElementById('adminArea'),loginStatus=document.getElementById('loginStatus');
 let solicitudes=[];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -44,8 +44,21 @@ function renderRows(){const q=document.getElementById('search').value.toLowerCas
 async function detail(id){const x=solicitudes.find(r=>r.id===id);if(!x)return;const fields=[['Nombre',x.nombre],['Correo',x.email],['Teléfono',x.telefono],['Fecha de nacimiento',x.fecha_nacimiento],['Localidad',x.localidad],['Áreas',(x.areas||[]).join(', ')],['Estudios',(x.estudios||[]).join(', ')],['Carreras y títulos',x.carreras],['Disciplinas holísticas',x.holistica],['Acreditación',x.acreditacion],['Experiencia',x.experiencia],['Técnicas e instrumental',x.tecnicas],['Motivación',x.motivacion],['Disponibilidad',x.disponibilidad],['Modalidad',x.modalidad]];const files=[...(x.foto_path?[{path:x.foto_path,name:'Fotografía'}]:[]),...(x.documentos||[])],box=document.getElementById('detail');box.innerHTML='<h3>'+esc(x.codigo)+' — '+esc(x.nombre)+'</h3><dl>'+fields.map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v||'—')+'</dd></div>').join('')+'</dl><div class="files" id="files">Preparando archivos…</div><label for="status-'+x.id+'">Estado de la solicitud</label><select id="status-'+x.id+'">'+['Pendiente','En evaluación','Aceptada','No aceptada','Archivada'].map(s=>'<option '+(x.estado===s?'selected':'')+'>'+s+'</option>').join('')+'</select><label for="notes-'+x.id+'">Notas internas</label><textarea id="notes-'+x.id+'">'+esc(x.notas_internas||'')+'</textarea><div class="actions"><button class="primary" id="save-'+x.id+'" type="button">Guardar cambios</button><button class="secondary danger" id="delete-'+x.id+'" type="button">Eliminar solicitud</button></div>';box.classList.add('open');const links=await Promise.all(files.map(async f=>{const {data,error}=await db.storage.from('audip-solicitudes').createSignedUrl(f.path,300);return error?null:'<a target="_blank" rel="noopener" href="'+esc(data.signedUrl)+'">'+esc(f.name||'Archivo')+'</a>';}));document.getElementById('files').innerHTML=links.filter(Boolean).join(' ')||'No hay archivos adjuntos.';
 document.getElementById('save-'+x.id).onclick=async()=>{const estado=document.getElementById('status-'+x.id).value,notas=document.getElementById('notes-'+x.id).value,{data:{user}}=await db.auth.getUser();const {error}=await db.from('audip_solicitudes').update({estado,notas_internas:notas,updated_by:user.id,updated_at:new Date().toISOString()}).eq('id',x.id);if(error){alert('No se pudo guardar: '+error.message);return;}await refreshAdmin();detail(x.id);};
 document.getElementById('delete-'+x.id).onclick=async()=>{if(!confirm('¿Eliminar definitivamente la solicitud '+x.codigo+'?'))return;const {error}=await db.from('audip_solicitudes').delete().eq('id',x.id);if(error){alert('No se pudo eliminar: '+error.message);return;}box.classList.remove('open');await refreshAdmin();};}
-document.getElementById('signIn').onclick=async()=>{loginStatus.textContent='Verificando acceso…';const {error}=await db.auth.signInWithPassword({email:document.getElementById('email').value.trim(),password:document.getElementById('password').value});if(error){loginStatus.textContent='No se pudo iniciar sesión. Verificá tus credenciales.';return;}if(!(await verifyAdmin())){await db.auth.signOut();loginStatus.textContent='Acceso denegado. Esta cuenta no está autorizada.';return;}login.hidden=true;area.hidden=false;await refreshAdmin();};
-document.getElementById('logout').onclick=async()=>{await db.auth.signOut();area.hidden=true;login.hidden=false;document.getElementById('password').value='';};
+// Estado inicial obligatorio: solo se muestra el formulario de credenciales.
+login.hidden=false;area.hidden=true;
+const signInButton=document.getElementById('signIn');
+async function signIn(){
+ signInButton.disabled=true;loginStatus.textContent='Validando credenciales y permisos…';
+ try{
+  const {error}=await db.auth.signInWithPassword({email:document.getElementById('email').value.trim(),password:document.getElementById('password').value});
+  if(error){loginStatus.textContent='Credenciales incorrectas o no se pudo iniciar sesión.';return;}
+  if(!(await verifyAdmin())){await db.auth.signOut();loginStatus.textContent='Acceso denegado. La cuenta no está autorizada para administrar INGRESOS-AUDIP.';return;}
+  login.hidden=true;area.hidden=false;loginStatus.textContent='';await refreshAdmin();
+ }catch(err){await db.auth.signOut();loginStatus.textContent='No se pudo validar el acceso. Intentá nuevamente.';}
+ finally{signInButton.disabled=false;}
+}
+signInButton.onclick=signIn;
+document.getElementById('password').addEventListener('keydown',e=>{if(e.key==='Enter')signIn();});
+document.getElementById('logout').onclick=async()=>{await db.auth.signOut();area.hidden=true;login.hidden=false;document.getElementById('password').value='';document.getElementById('email').value='';loginStatus.textContent='Sesión cerrada.';};
 document.getElementById('refresh').onclick=refreshAdmin;document.getElementById('search').oninput=renderRows;document.getElementById('filter').onchange=renderRows;document.getElementById('rows').onclick=e=>{const b=e.target.closest('[data-open]');if(b)detail(b.dataset.open);};
-(async()=>{const {data}=await db.auth.getSession();if(data.session){if(await verifyAdmin()){login.hidden=true;area.hidden=false;await refreshAdmin();}else await db.auth.signOut();}})();
 </script></body></html>
