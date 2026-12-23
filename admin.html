@@ -131,9 +131,12 @@ async function restoreBackup(file){
  if(!confirm('El respaldo contiene '+b.solicitudes.length+' fichas y '+b.files.length+' archivos. Se reemplazarán las fichas actuales. El historial anterior se conservará y se agregará el del respaldo. ¿Continuar?'))return;
  const currentPaths=[...new Set(solicitudes.flatMap(filePaths))];
  for(const f of b.files){const {error}=await db.storage.from('audip-solicitudes').upload(f.path,base64ToBlob(f.base64,f.type),{upsert:true,contentType:f.type});if(error)throw new Error('No se pudo restaurar el archivo '+f.path+': '+error.message);}
- const {error:delError}=await db.from('audip_solicitudes').delete().not('id','is',null);if(delError)throw delError;
  const chunk=100;
- for(let i=0;i<b.solicitudes.length;i+=chunk){const {error}=await db.from('audip_solicitudes').insert(b.solicitudes.slice(i,i+chunk));if(error)throw error;}
+ for(let i=0;i<b.solicitudes.length;i+=chunk){const {error}=await db.from('audip_solicitudes').upsert(b.solicitudes.slice(i,i+chunk),{onConflict:'id'});if(error)throw error;}
+ const restoredIds=b.solicitudes.map(x=>x.id).filter(Boolean);
+ let deleteQuery=db.from('audip_solicitudes').delete();
+ if(restoredIds.length)deleteQuery=deleteQuery.not('id','in','('+restoredIds.join(',')+')');
+ const {error:delError}=await deleteQuery;if(delError)throw delError;
  const historyRows=b.historial.map(({id,...rest})=>rest);
  for(let i=0;i<historyRows.length;i+=chunk){const {error}=await db.from('audip_historial').insert(historyRows.slice(i,i+chunk));if(error)throw new Error('Fichas restauradas, pero no se pudo importar una parte del historial: '+error.message);}
  const backupPaths=new Set(b.files.map(f=>f.path)),remove=currentPaths.filter(p=>!backupPaths.has(p));
