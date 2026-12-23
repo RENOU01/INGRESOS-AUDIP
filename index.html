@@ -86,11 +86,13 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const form=document.getElementById('solicitud'),statusEl=document.getElementById('estado'),panel=document.getElementById('panelAdmin');
 document.querySelectorAll('a[href="#administracion"]').forEach(a=>a.addEventListener('click',()=>panel.classList.add('visible')));
 const selected=name=>Array.from(form.querySelectorAll('input[name="'+name+'"]:checked')).map(x=>x.value);
+const uploadedPaths=[];
 async function uploadPrivate(file,kind){
  const ext=(file.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,'');
  const path='solicitudes/'+crypto.randomUUID()+'/'+kind+'-'+crypto.randomUUID()+'.'+ext;
  const {error}=await db.storage.from('audip-solicitudes').upload(path,file,{upsert:false,contentType:file.type});
  if(error)throw error;
+ uploadedPaths.push(path);
  return {path,name:file.name,type:file.type,size:file.size};
 }
 form.addEventListener('submit',async e=>{
@@ -106,7 +108,7 @@ form.addEventListener('submit',async e=>{
   const payload={nombre:v('nombre'),fecha_nacimiento:v('nacimiento'),email:v('email'),telefono:v('telefono'),localidad:v('localidad'),areas:selected('areas'),estudios:selected('estudios'),carreras:v('carreras'),holistica:v('holistica'),acreditacion:form.querySelector('input[name="acreditacion"]:checked')?.value||null,documentos:docInfo,foto_path:photoInfo?.path||null,experiencia:v('experiencia'),tecnicas:v('tecnicas'),motivacion:v('motivacion'),disponibilidad:v('disponibilidad'),modalidad:v('modalidad'),consentimiento:document.getElementById('consentimiento').checked};
   const {error}=await db.from('audip_solicitudes').insert(payload);if(error)throw error;
   form.reset();statusEl.textContent='¡Solicitud recibida correctamente! El equipo administrativo evaluará tu postulación.';statusEl.style.color='#7ee7b2';
- }catch(err){console.error(err);statusEl.textContent='No se pudo enviar la solicitud: '+(err.message||'Error de conexión')+'. Intentá nuevamente.';statusEl.style.color='#ffb6c1';}
+ }catch(err){console.error(err);if(uploadedPaths.length){const {error:cleanupError}=await db.storage.from('audip-solicitudes').remove(uploadedPaths);if(cleanupError)console.error('No se pudieron limpiar archivos temporales:',cleanupError);}uploadedPaths.length=0;statusEl.textContent='No se pudo enviar la solicitud: '+(err.message||'Error de conexión')+'. Intentá nuevamente.';statusEl.style.color='#ffb6c1';}
  finally{submit.disabled=false;}
 });
 const loginBox=document.getElementById('adminLogin'),adminArea=document.getElementById('adminArea'),adminStatus=document.getElementById('adminStatus');
