@@ -5,7 +5,7 @@
 <title>Acceso administrativo | AUDIP</title>
 <style>
 :root{color-scheme:dark;--bg:#050b16;--panel:#0b1729;--line:#1b3c61;--blue:#168cff;--cyan:#39d7ff;--text:#edf6ff;--muted:#9db2c9}
-*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:radial-gradient(ellipse at 50% -10%,#12315a 0,transparent 55%),var(--bg);color:var(--text);font:16px/1.55 system-ui,Segoe UI,Arial,sans-serif}.wrap{width:min(1040px,calc(100% - 28px));margin:auto}
+*{box-sizing:border-box}[hidden]{display:none!important}#adminArea{display:none!important}body.admin-mode #adminArea{display:block!important}body.admin-mode #login{display:none!important}body{margin:0;background:radial-gradient(ellipse at 50% -10%,#12315a 0,transparent 55%),var(--bg);color:var(--text);font:16px/1.55 system-ui,Segoe UI,Arial,sans-serif}.wrap{width:min(1040px,calc(100% - 28px));margin:auto}
 header{padding:18px 0}.banner{display:block;width:100%;aspect-ratio:2048/768;object-fit:cover;border:1px solid #164c80;border-radius:16px;background:#06142b}
 main{max-width:900px;margin:24px auto 50px}.hero{text-align:center;margin:25px 0}.eyebrow{color:var(--cyan);font-size:.78rem;font-weight:800;letter-spacing:.18em}.hero h1{font-size:clamp(1.8rem,5vw,2.6rem);margin:8px 0}.hero p{color:var(--muted);margin:0}
 .section{background:linear-gradient(145deg,#0d1b2e,#091424);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,26px);margin:18px 0}.section h2{font-size:1.12rem;margin:0 0 18px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.field{min-width:0}label{display:block;font-size:.88rem;color:#c9d9e9;margin:0 0 7px}input,select,textarea{width:100%;min-height:46px;border:1px solid #294867;border-radius:10px;background:#06101e;color:var(--text);padding:11px 12px;font:inherit}input:focus,select:focus,textarea:focus{outline:2px solid #39d7ff55;border-color:var(--cyan)}
@@ -66,6 +66,7 @@ async function signIn(){
    return;
   }
   // El panel solo se habilita después de autenticar y autorizar la cuenta.
+  document.body.classList.add('admin-mode');
   area.hidden=false;
   login.hidden=true;
   loginStatus.textContent='';
@@ -82,12 +83,12 @@ async function signIn(){
 }
 signInButton.onclick=signIn;
 document.getElementById('password').addEventListener('keydown',e=>{if(e.key==='Enter')signIn();});
-document.getElementById('logout').onclick=async()=>{await db.auth.signOut();area.hidden=true;login.hidden=false;document.getElementById('password').value='';document.getElementById('email').value='';loginStatus.textContent='Sesión cerrada.';};
+document.getElementById('logout').onclick=async()=>{await db.auth.signOut();document.body.classList.remove('admin-mode');area.hidden=true;login.hidden=false;document.getElementById('password').value='';document.getElementById('email').value='';loginStatus.textContent='Sesión cerrada.';};
 // Si el navegador restaura esta página desde la caché de navegación, volver a exigir credenciales.
-window.addEventListener('pagehide',()=>{area.hidden=true;login.hidden=false;});
+window.addEventListener('pagehide',()=>{document.body.classList.remove('admin-mode');area.hidden=true;login.hidden=false;});
 window.addEventListener('pageshow',event=>{
  if(event.persisted){
-  area.hidden=true;login.hidden=false;
+  document.body.classList.remove('admin-mode');area.hidden=true;login.hidden=false;
   document.getElementById('email').value='';
   document.getElementById('password').value='';
   loginStatus.textContent='Ingresá nuevamente para acceder al panel.';
