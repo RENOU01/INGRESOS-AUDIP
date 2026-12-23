@@ -79,7 +79,7 @@ const SUPABASE_URL='https://yzchktuflfrosqunmbcv.supabase.co';
 const SUPABASE_KEY='sb_publishable_y0y1eHsALwB0ci-2dlV9YA_DTzKoJ9R';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const form=document.getElementById('solicitud'),statusEl=document.getElementById('estado');
-document.querySelectorAll('a[href="admin.html"]').forEach(a=>a.addEventListener('click',()=>panel.classList.add('visible')));
+// El acceso administrativo es una página independiente.
 const selected=name=>Array.from(form.querySelectorAll('input[name="'+name+'"]:checked')).map(x=>x.value);
 const uploadedPaths=[];
 async function uploadPrivate(file,kind){
