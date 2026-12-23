@@ -178,10 +178,9 @@ async function signIn(){
   if(!email||!password){loginStatus.textContent='Ingresá tu correo y contraseña.';return;}
   const {data,error}=await db.auth.signInWithPassword({email,password});
   if(error||!data?.user){loginStatus.textContent='No se pudo validar el usuario o la contraseña.';return;}
-  loginStatus.textContent='Comprobando autorización administrativa…';let authorized=false;
-  try{authorized=await verifyAdmin();}catch(authError){console.error(authError);}
-  if(!authorized){await db.auth.signOut();loginStatus.textContent='Acceso denegado o no se pudo comprobar la autorización.';return;}
-  currentRole=await getRole();if(!currentRole){await db.auth.signOut();loginStatus.textContent='Acceso no autorizado.';return;}
+  loginStatus.textContent='Comprobando permisos de acceso…';
+  try{currentRole=await getRole();}catch(authError){console.error(authError);currentRole=null;}
+  if(!currentRole){await db.auth.signOut();loginStatus.textContent='Acceso denegado o no se pudo comprobar la autorización.';return;}
   document.body.classList.add('admin-mode');area.hidden=false;login.hidden=true;loginStatus.textContent='';
   document.getElementById('currentRole').textContent=currentRole==='administrador'?'Administrador':'Referente';
   document.getElementById('userManagement').hidden=currentRole!=='administrador';
