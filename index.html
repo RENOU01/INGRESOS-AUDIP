@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#061225">
+<meta name="description" content="Formulario de solicitud de ingreso a la Asociación Uruguaya de Investigación Paranormal (AUDIP).">
+<title>Ingresos AUDIP | Solicitud de incorporación</title>
+<style>
+:root{color-scheme:dark;--bg:#050b16;--panel:#0b1729;--panel2:#0e2038;--line:#1b3c61;--blue:#168cff;--cyan:#39d7ff;--text:#edf6ff;--muted:#9db2c9;--radius:18px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 50% -10%,#12315a 0,transparent 55%),var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+a{color:inherit}.wrap{width:min(1040px,calc(100% - 32px));margin:auto}
+header{padding:18px 0 0}.banner{display:block;width:100%;aspect-ratio:2048/768;object-fit:cover;border:1px solid #164c80;border-radius:16px;box-shadow:0 0 32px #087cff30;background:linear-gradient(120deg,#06142b,#0a3971 55%,#06142b);color:#dff5ff}
+nav{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 2px 22px}.brand{font-weight:750;letter-spacing:.12em;color:#c9eaff}.navlink{border:1px solid #27547e;border-radius:999px;padding:9px 16px;text-decoration:none;font-size:.9rem;color:#c8e7ff}
+.hero{text-align:center;padding:20px 0 34px}.eyebrow{color:var(--cyan);font-size:.78rem;font-weight:800;letter-spacing:.18em;text-transform:uppercase}.hero h1{font-size:clamp(1.8rem,5vw,3rem);line-height:1.1;margin:10px 0 12px}.hero p{max-width:680px;margin:0 auto;color:var(--muted)}
+.notice{border:1px solid #20517d;background:#0a1d34;border-radius:14px;padding:14px 16px;color:#c8e4ff;margin:0 0 22px;font-size:.92rem}
+form{display:grid;gap:18px}.section{background:linear-gradient(145deg,#0d1b2e,#091424);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(16px,3vw,26px);box-shadow:0 12px 35px #0003}.section h2{font-size:1.12rem;margin:0 0 18px;display:flex;align-items:center;gap:10px}.num{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:#0e3761;color:#72dfff;font-size:.85rem}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.field{min-width:0}.field.full{grid-column:1/-1}label{display:block;font-size:.88rem;color:#c9d9e9;margin:0 0 7px}input,select,textarea{width:100%;min-height:46px;border:1px solid #294867;border-radius:10px;background:#06101e;color:var(--text);padding:11px 12px;font:inherit;outline:none}input:focus,select:focus,textarea:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #22baff20}textarea{min-height:110px;resize:vertical}input[type=file]{padding:9px;font-size:.88rem}.hint{font-size:.78rem;color:var(--muted);margin-top:5px}.choices{display:flex;flex-wrap:wrap;gap:10px}.choice{display:flex;align-items:center;gap:8px;background:#081629;border:1px solid #294867;border-radius:10px;padding:10px 12px;flex:1 1 150px}.choice input{width:17px;min-height:17px;accent-color:var(--blue)}
+.actions{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.primary{border:0;border-radius:12px;padding:14px 24px;background:linear-gradient(100deg,#0877ef,#00a9db);color:white;font-weight:800;font-size:1rem;cursor:pointer;box-shadow:0 8px 22px #008cff35}.primary:disabled{opacity:.55;cursor:not-allowed}.status{color:var(--muted);font-size:.82rem;max-width:520px}
+footer{padding:30px 0 44px;text-align:center;color:#8199b2;font-size:.82rem}.admin{display:inline-block;margin-top:8px;color:#8cbbe0;text-decoration:none}
+@media(max-width:640px){.wrap{width:min(100% - 22px,1040px)}header{padding-top:10px}.banner{aspect-ratio:2/1;border-radius:11px}nav{padding:13px 2px 18px}.brand{font-size:.82rem}.navlink{padding:8px 12px;font-size:.82rem}.hero{padding:15px 0 24px}.hero p{font-size:.94rem}.grid{grid-template-columns:1fr;gap:13px}.field.full{grid-column:auto}.section{border-radius:14px;padding:16px}.section h2{font-size:1.03rem}.actions{align-items:stretch}.primary{width:100%;min-height:50px}.status{max-width:none}.choice{flex-basis:100%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<img class="banner" src="assets/banner-audip.webp" alt="AUDIP — Asociación Uruguaya de Investigación Paranormal">
+<nav><span class="brand">INGRESOS · AUDIP</span><a class="navlink" href="#solicitud">Iniciar solicitud ↓</a></nav>
+</header>
+<main>
+<section class="hero"><div class="eyebrow">Registro de nuevos integrantes</div><h1>Solicitud de ingreso a AUDIP</h1><p>Completá tus datos y contanos sobre tu formación, conocimientos e interés en la investigación de fenómenos paranormales.</p></section>
+<div class="notice">La información enviada será tratada de forma confidencial y estará disponible únicamente para los administradores autorizados de AUDIP.</div>
+<form id="solicitud" novalidate>
+<section class="section"><h2><span class="num">01</span> Datos personales</h2><div class="grid">
+<div class="field"><label for="nombre">Nombre y apellido *</label><input id="nombre" name="nombre" autocomplete="name" required></div>
+<div class="field"><label for="nacimiento">Fecha de nacimiento</label><input id="nacimiento" name="nacimiento" type="date"></div>
+<div class="field"><label for="email">Correo electrónico *</label><input id="email" name="email" type="email" autocomplete="email" required></div>
+<div class="field"><label for="telefono">Teléfono / WhatsApp *</label><input id="telefono" name="telefono" type="tel" autocomplete="tel" required></div>
+<div class="field"><label for="localidad">Localidad / Departamento</label><input id="localidad" name="localidad" autocomplete="address-level2"></div>
+<div class="field"><label for="foto">Fotografía personal</label><input id="foto" name="foto" type="file" accept="image/*"><div class="hint">Formatos de imagen. La carga segura se habilitará con el sistema de recepción.</div></div>
+</div></section>
+<section class="section"><h2><span class="num">02</span> Área de interés</h2><div class="choices">
+<label class="choice"><input type="checkbox" name="areas" value="Ufología"> Ufología</label>
+<label class="choice"><input type="checkbox" name="areas" value="Paranormal"> Investigación paranormal</label>
+<label class="choice"><input type="checkbox" name="areas" value="Holística"> Holística</label>
+</div></section>
+<section class="section"><h2><span class="num">03</span> Formación y conocimientos</h2><div class="grid">
+<div class="field full"><label for="estudios">Estudios cursados (primarios, secundarios, terciarios y universitarios)</label><textarea id="estudios" name="estudios" placeholder="Indicá instituciones, niveles y años, si corresponde."></textarea></div>
+<div class="field full"><label for="carreras">Carreras, títulos y especializaciones</label><textarea id="carreras" name="carreras"></textarea></div>
+<div class="field full"><label for="holistica">Disciplinas holísticas, conocimientos o prácticas</label><textarea id="holistica" name="holistica"></textarea></div>
+<div class="field full"><label>¿Contás con títulos o acreditaciones en las áreas mencionadas?</label><div class="choices">
+<label class="choice"><input type="radio" name="acreditacion" value="Sí"> Sí, cuento con acreditaciones</label>
+<label class="choice"><input type="radio" name="acreditacion" value="Parcial"> Algunas</label>
+<label class="choice"><input type="radio" name="acreditacion" value="Autodidacta"> Soy autodidacta</label>
+</div></div>
+<div class="field full"><label for="documentos">Adjuntar certificados o acreditaciones (opcional)</label><input id="documentos" name="documentos" type="file" accept=".pdf,image/*" multiple></div>
+</div></section>
+<section class="section"><h2><span class="num">04</span> Experiencia e investigación</h2><div class="grid">
+<div class="field full"><label for="experiencia">Experiencia en investigación paranormal, ufología u otras áreas</label><textarea id="experiencia" name="experiencia"></textarea></div>
+<div class="field full"><label for="tecnicas">Instrumental, técnicas o metodologías que conocés o utilizás</label><textarea id="tecnicas" name="tecnicas"></textarea></div>
+<div class="field full"><label for="motivacion">¿Por qué te interesa formar parte de AUDIP? *</label><textarea id="motivacion" name="motivacion" required></textarea></div>
+<div class="field"><label for="disponibilidad">Disponibilidad para actividades</label><select id="disponibilidad" name="disponibilidad"><option value="">Seleccionar</option><option>Entre semana</option><option>Fines de semana</option><option>Ambos</option><option>Variable</option></select></div>
+<div class="field"><label for="modalidad">Modalidad de participación</label><select id="modalidad" name="modalidad"><option value="">Seleccionar</option><option>Presencial</option><option>Remota</option><option>Ambas</option></select></div>
+</div></section>
+<section class="section"><h2><span class="num">05</span> Confirmación</h2><label class="choice"><input type="checkbox" id="consentimiento" required> Confirmo que los datos proporcionados son correctos y autorizo su uso para evaluar mi solicitud de ingreso. *</label></section>
+<div class="actions"><button class="primary" type="submit" disabled>Enviar solicitud</button><p class="status" id="estado">Formulario de diseño inicial. La recepción y el almacenamiento seguro se activarán al conectar Supabase y sus controles de acceso.</p></div>
+</form>
+</main>
+<footer>Asociación Uruguaya de Investigación Paranormal · AUDIP<br><a class="admin" href="#administracion" id="adminLink">Acceso administrativo</a><span id="administracion"></span></footer>
+</div>
+<script>
+const form=document.getElementById('solicitud');
+form.addEventListener('submit',e=>{e.preventDefault();document.getElementById('estado').textContent='La recepción de solicitudes todavía no está habilitada. Tus datos no fueron enviados.';});
+</script>
+</body>
+</html>
