@@ -73,8 +73,7 @@ footer{text-align:center;color:#8199b2;font-size:.82rem;padding:25px 0 40px}foot
  <div class="section-heading"><div><span class="eyebrow">TRAZABILIDAD</span><h2>Historial de actividad</h2><p class="status">Registro de accesos, cambios, solicitudes, respaldos y restauraciones.</p></div><span class="section-icon">02</span></div>
  <div class="toolbar"><input id="historySearch" type="search" placeholder="Buscar acción, usuario, código o detalle"><button class="secondary" id="historyRefresh" type="button">Actualizar historial</button></div>
  <div class="list-summary" id="historySummary">Cargando historial…</div>
- <div class="table-wrap"><table class="table"><thead><tr><th>Fecha</th><th>Acción</th><th>Usuario</th><th>Rol</th><th>Código</th><th>Detalle</th></tr></thead><tbody id="historyRows"></tbody></table></div>
- <div class="detail" id="historyDetail"></div>
+ <div class="table-wrap"><table class="table"><thead><tr><th>Fecha</th><th>Acción</th><th>Usuario</th><th>Rol</th><th>Código</th></tr></thead><tbody id="historyRows"></tbody></table></div>
 </section>
 <section class="admin-section" id="usersSection">
  <div class="section-heading"><div><span class="eyebrow">ACCESOS AL SISTEMA</span><h2>Gestión de usuarios</h2><p class="status">Crear y consultar las cuentas con rol de referente.</p></div><span class="section-icon">02</span></div>
@@ -168,17 +167,8 @@ function renderHistory(){
  const term=(document.getElementById('historySearch').value||'').trim().toLowerCase();
  const rows=historyRecords.filter(x=>JSON.stringify(x).toLowerCase().includes(term));
  document.getElementById('historySummary').textContent=rows.length+' registros mostrados · '+historyRecords.length+' registros almacenados';
- document.getElementById('historyRows').innerHTML=rows.map(x=>'<tr><td>'+esc(fmtDate(x.created_at))+'</td><td>'+esc(x.accion)+'</td><td>'+esc(x.actor_email||'—')+'</td><td>'+esc(x.actor_role||'—')+'</td><td>'+esc(x.codigo||'—')+'</td><td><button class="secondary" type="button" data-history-index="'+historyRecords.indexOf(x)+'">Ver detalle</button></td></tr>').join('')||'<tr><td colspan="6">No hay registros que coincidan.</td></tr>';
+ document.getElementById('historyRows').innerHTML=rows.map(x=>'<tr><td>'+esc(fmtDate(x.created_at))+'</td><td>'+esc(x.accion)+'</td><td>'+esc(x.actor_email||'—')+'</td><td>'+esc(x.actor_role||'—')+'</td><td>'+esc(x.codigo||'—')+'</td></tr>').join('')||'<tr><td colspan="5">No hay registros que coincidan.</td></tr>';
 }
-document.getElementById('historyRows').onclick=e=>{
- const b=e.target.closest('button[data-history-index]');if(!b)return;
- const index=Number(b.dataset.historyIndex),item=historyRecords[index];if(!Number.isInteger(index)||!item)return;
- const box=document.getElementById('historyDetail');
- box.innerHTML='<div class="actions" style="justify-content:space-between;align-items:center"><strong>Registro seleccionado</strong><button class="secondary" id="closeHistoryDetail" type="button">Cerrar detalle</button></div><pre style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:65vh;overflow:auto">'+esc(JSON.stringify(item,null,2))+'</pre>';
- box.classList.add('open');
- document.getElementById('closeHistoryDetail').onclick=()=>{box.classList.remove('open');box.innerHTML='';};
- box.scrollIntoView({behavior:'smooth',block:'nearest'});
-};
 async function refreshAdmin(){
  document.getElementById('summary').textContent='Cargando…';
  const {data,error}=await db.from('audip_solicitudes').select('*').order('created_at',{ascending:false}).limit(2000);
