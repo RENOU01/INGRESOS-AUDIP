@@ -114,10 +114,11 @@ function base64ToBlob(b64,type){const raw=atob(b64),arr=new Uint8Array(raw.lengt
 async function makeBackup(){
  const button=document.getElementById('backup');button.disabled=true;
  try{
-  const {data:history,error:hErr}=await db.from('audip_historial').select('*').order('created_at',{ascending:true}).limit(10000);if(hErr)throw hErr;
+  const fetchAll=async(table)=>{let all=[],from=0,page=500;while(true){const {data,error}=await db.from(table).select('*').order('created_at',{ascending:true}).range(from,from+page-1);if(error)throw error;all=all.concat(data||[]);if(!data||data.length<page)break;from+=page;}return all;};
+  const [allRequests,history]=await Promise.all([fetchAll('audip_solicitudes'),fetchAll('audip_historial')]);
   const files=[],seen=new Set();
-  for(const x of solicitudes)for(const path of filePaths(x)){if(seen.has(path))continue;seen.add(path);const {data,error}=await db.storage.from('audip-solicitudes').download(path);if(error)throw error;files.push({path,type:data.type||'application/octet-stream',base64:await blobToBase64(data)});}
-  const backup={format:'INGRESOS-AUDIP-BACKUP',version:1,created_at:new Date().toISOString(),project:'INGRESOS-AUDIP',solicitudes,historial:history||[],files};
+  for(const x of allRequests)for(const path of filePaths(x)){if(seen.has(path))continue;seen.add(path);const {data,error}=await db.storage.from('audip-solicitudes').download(path);if(error)throw error;files.push({path,type:data.type||'application/octet-stream',base64:await blobToBase64(data)});}
+  const backup={format:'INGRESOS-AUDIP-BACKUP',version:1,created_at:new Date().toISOString(),project:'INGRESOS-AUDIP',solicitudes:allRequests,historial:history,files};
   const blob=new Blob([JSON.stringify(backup)],{type:'application/json'}),url=URL.createObjectURL(blob),link=document.createElement('a');
   link.href=url;link.download='respaldo-ingresos-audip-'+new Date().toISOString().slice(0,10)+'.json';link.click();URL.revokeObjectURL(url);
   alert('Respaldo descargado. Guardalo en un lugar seguro.');
