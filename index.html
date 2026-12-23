@@ -143,16 +143,22 @@ async function detail(id){
   if(error){alert('No se pudo eliminar: '+error.message);return;}box.classList.remove('open');await refreshAdmin();
  };
 }
+async function verifyAdmin(){
+ const {data:{user}}=await db.auth.getUser();if(!user)return false;
+ const {data,error}=await db.from('investigadores').select('es_admin,activo').eq('id',user.id).single();
+ return !error && data?.es_admin===true && data?.activo===true;
+}
 document.getElementById('adminSignIn').onclick=async()=>{
  adminStatus.textContent='Verificando acceso…';
  const {error}=await db.auth.signInWithPassword({email:document.getElementById('adminEmail').value.trim(),password:document.getElementById('adminPassword').value});
  if(error){adminStatus.textContent='No se pudo iniciar sesión. Verificá tus credenciales.';return;}
+ if(!(await verifyAdmin())){await db.auth.signOut();adminStatus.textContent='Acceso denegado. Solo administradores activos de RENOU.';return;}
  panel.classList.add('visible');loginBox.hidden=true;adminArea.hidden=false;await refreshAdmin();
 };
 document.getElementById('adminLogout').onclick=async()=>{await db.auth.signOut();adminArea.hidden=true;loginBox.hidden=false;document.getElementById('adminPassword').value='';};
 document.getElementById('adminRefresh').onclick=refreshAdmin;
 document.getElementById('adminSearch').oninput=renderRows;document.getElementById('adminFilter').onchange=renderRows;
 document.getElementById('adminRows').onclick=e=>{const b=e.target.closest('[data-open]');if(b)detail(b.dataset.open);};
-(async()=>{const {data}=await db.auth.getSession();if(data.session){panel.classList.add('visible');loginBox.hidden=true;adminArea.hidden=false;await refreshAdmin();}})();
+(async()=>{const {data}=await db.auth.getSession();if(data.session){if(await verifyAdmin()){panel.classList.add('visible');loginBox.hidden=true;adminArea.hidden=false;await refreshAdmin();}else{await db.auth.signOut();}}})();
 </script></body>
 </html>
