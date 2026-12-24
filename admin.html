@@ -296,6 +296,7 @@ async function restoreBackup(file){
  if(b.format!=='INGRESOS-AUDIP-BACKUP'||![1,2].includes(b.version)||!Array.isArray(b.solicitudes)||!Array.isArray(b.historial)||!Array.isArray(b.files))throw new Error('El archivo no es un respaldo válido de INGRESOS-AUDIP.');
  const restoredRequests=b.solicitudes.map(x=>({...x,postulaciones:Array.isArray(x.postulaciones)?x.postulaciones:[]}));
  if(b.version===2&&(!b.integrity||b.integrity.solicitudes!==restoredRequests.length||b.integrity.historial!==b.historial.length||b.integrity.archivos!==b.files.length))throw new Error('El respaldo no supera la comprobación de integridad de cantidades.');
+ if(b.version===2&&(!Array.isArray(b.integrity.campos_ficha)||b.integrity.campos_ficha.some(key=>restoredRequests.some(row=>!Object.prototype.hasOwnProperty.call(row,key)))))throw new Error('El respaldo no contiene todos los campos de las fichas; no se iniciará la restauración.');
  const storedPaths=new Set(b.files.map(f=>f.path));
  for(const x of restoredRequests)for(const path of filePaths(x))if(!storedPaths.has(path))throw new Error('El respaldo no contiene el archivo adjunto '+path+' de la ficha '+x.codigo+'.');
  for(const f of b.files)if(!f.path||!f.base64)throw new Error('El respaldo contiene un archivo adjunto incompleto.');
