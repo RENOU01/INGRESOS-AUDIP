@@ -108,7 +108,13 @@ form.addEventListener('submit',async e=>{
   const {error}=await db.from('audip_solicitudes').insert(payload);if(error)throw error;
   uploadedPaths.length=0;
   form.reset();statusEl.textContent='¡Solicitud recibida correctamente! El equipo administrativo evaluará tu postulación.';statusEl.style.color='#7ee7b2';
- }catch(err){console.error(err);if(uploadedPaths.length){const {error:cleanupError}=await db.storage.from('audip-solicitudes').remove(uploadedPaths);if(cleanupError)console.error('No se pudieron limpiar archivos temporales:',cleanupError);}uploadedPaths.length=0;statusEl.textContent='No se pudo enviar la solicitud: '+(err.message||'Error de conexión')+'. Intentá nuevamente.';statusEl.style.color='#ffb6c1';}
+ }catch(err){console.error(err);if(uploadedPaths.length){const {error:cleanupError}=await db.storage.from('audip-solicitudes').remove(uploadedPaths);if(cleanupError)console.error('No se pudieron limpiar archivos temporales:',cleanupError);}uploadedPaths.length=0;
+  if(err?.code==='23505' || /audip_solicitudes_email_unique|duplicate key value violates unique constraint/i.test(err?.message||'')){
+   statusEl.textContent='Ya existe una solicitud registrada con ese correo electrónico. No es necesario enviarla nuevamente. Si necesitás corregir o actualizar tus datos, comunicate con el equipo administrativo.';
+  }else{
+   statusEl.textContent='No se pudo enviar la solicitud: '+(err.message||'Error de conexión')+'. Intentá nuevamente.';
+  }
+  statusEl.style.color='#ffb6c1';}
  finally{submit.disabled=false;}
 });
 </script></body>
