@@ -41,12 +41,16 @@ footer{padding:30px 0 44px;text-align:center;color:#8199b2;font-size:.82rem}.adm
 <div class="field"><label for="departamento">Departamento</label><select id="departamento" name="departamento"><option value="">Seleccionar departamento</option><option>Artigas</option><option>Canelones</option><option>Cerro Largo</option><option>Colonia</option><option>Durazno</option><option>Flores</option><option>Florida</option><option>Lavalleja</option><option>Maldonado</option><option>Montevideo</option><option>Paysandú</option><option>Río Negro</option><option>Rivera</option><option>Rocha</option><option>Salto</option><option>San José</option><option>Soriano</option><option>Tacuarembó</option><option>Treinta y Tres</option></select></div>
 <div class="field"><label for="foto">Fotografía personal</label><input id="foto" name="foto" type="file" accept="image/*"><div class="hint">Formatos admitidos: JPG, PNG o WebP. Máximo 10 MB.</div></div>
 </div></section>
-<section class="section"><h2><span class="num">02</span> Área de interés</h2><div class="choices">
+<section class="section"><h2><span class="num">02</span> Postulación</h2><div class="field full"><label>¿A qué organización te postulás? (podés marcar una o ambas)</label><div class="choices">
+<label class="choice"><input type="checkbox" name="postulaciones" value="AUDIP"> AUDIP</label>
+<label class="choice"><input type="checkbox" name="postulaciones" value="RENOU"> RENOU</label>
+</div><div class="hint">Podés seleccionar AUDIP, RENOU o ambas organizaciones.</div></div></section>
+<section class="section"><h2><span class="num">03</span> Área de interés</h2><div class="choices">
 <label class="choice"><input type="checkbox" name="areas" value="Ufología"> Ufología</label>
 <label class="choice"><input type="checkbox" name="areas" value="Paranormal"> Investigación paranormal</label>
 <label class="choice"><input type="checkbox" name="areas" value="Holística"> Holística</label>
 </div></section>
-<section class="section"><h2><span class="num">03</span> Formación y conocimientos</h2><div class="grid">
+<section class="section"><h2><span class="num">04</span> Formación y conocimientos</h2><div class="grid">
 <div class="field full"><label>Estudios cursados (marcá todos los niveles que correspondan)</label><div class="choices"><label class="choice"><input type="checkbox" name="estudios" value="Primarios"> Primarios</label><label class="choice"><input type="checkbox" name="estudios" value="Secundarios"> Secundarios</label><label class="choice"><input type="checkbox" name="estudios" value="Terciarios"> Terciarios</label><label class="choice"><input type="checkbox" name="estudios" value="Universitarios"> Universitarios</label></div></div>
 <div class="field full"><label for="carreras">Carreras, títulos y especializaciones</label><textarea id="carreras" name="carreras"></textarea></div>
 <div class="field full"><label for="holistica">Disciplinas holísticas, conocimientos o prácticas</label><textarea id="holistica" name="holistica"></textarea></div>
@@ -57,14 +61,14 @@ footer{padding:30px 0 44px;text-align:center;color:#8199b2;font-size:.82rem}.adm
 </div></div>
 <div class="field full"><label for="documentos">Adjuntar certificados o acreditaciones (opcional)</label><input id="documentos" name="documentos" type="file" accept=".pdf,image/*" multiple></div>
 </div></section>
-<section class="section"><h2><span class="num">04</span> Experiencia e investigación</h2><div class="grid">
+<section class="section"><h2><span class="num">05</span> Experiencia e investigación</h2><div class="grid">
 <div class="field full"><label for="experiencia">Experiencia en investigación paranormal, ufología u otras áreas</label><textarea id="experiencia" name="experiencia"></textarea></div>
 <div class="field full"><label for="tecnicas">Instrumental, técnicas o metodologías que conocés o utilizás</label><textarea id="tecnicas" name="tecnicas"></textarea></div>
 <div class="field full"><label for="motivacion">¿Por qué te interesa formar parte de AUDIP? *</label><textarea id="motivacion" name="motivacion" required></textarea></div>
 <div class="field"><label for="disponibilidad">Disponibilidad para actividades</label><select id="disponibilidad" name="disponibilidad"><option value="">Seleccionar</option><option>Entre semana</option><option>Fines de semana</option><option>Ambos</option><option>Variable</option></select></div>
 <div class="field"><label for="modalidad">Modalidad de participación</label><select id="modalidad" name="modalidad"><option value="">Seleccionar</option><option>Presencial</option><option>Remota</option><option>Ambas</option></select></div>
 </div></section>
-<section class="section"><h2><span class="num">05</span> Confirmación</h2><label class="choice"><input type="checkbox" id="consentimiento" required> Confirmo que los datos proporcionados son correctos y autorizo su uso para evaluar mi solicitud de ingreso. *</label></section>
+<section class="section"><h2><span class="num">06</span> Confirmación</h2><label class="choice"><input type="checkbox" id="consentimiento" required> Confirmo que los datos proporcionados son correctos y autorizo su uso para evaluar mi solicitud de ingreso. *</label></section>
 <div class="actions"><button class="primary" type="submit">Enviar solicitud</button><p class="status" id="estado">Tus datos y documentos serán tratados de forma confidencial. Los campos marcados con * son obligatorios.</p></div>
 </form>
 
@@ -91,6 +95,7 @@ async function uploadPrivate(file,kind){
 }
 form.addEventListener('submit',async e=>{
  e.preventDefault();if(!form.reportValidity())return;
+ if(!selected('postulaciones').length){statusEl.textContent='Seleccioná al menos una opción: AUDIP, RENOU o ambas.';statusEl.style.color='#ffb6c1';form.querySelector('input[name="postulaciones"]').focus();return;}
  const submit=form.querySelector('[type="submit"]');submit.disabled=true;statusEl.textContent='Enviando solicitud…';
  try{
   const photo=form.elements.foto.files[0],docs=Array.from(form.elements.documentos.files||[]),files=[...(photo?[photo]:[]),...docs];
@@ -99,7 +104,7 @@ form.addEventListener('submit',async e=>{
   const photoInfo=photo?await uploadPrivate(photo,'foto'):null,docInfo=[];
   for(const file of docs)docInfo.push(await uploadPrivate(file,'documento'));
   const v=name=>form.elements[name]?.value?.trim()||null;
-  const payload={nombre:v('nombre'),fecha_nacimiento:v('nacimiento'),email:v('email'),telefono:v('telefono'),localidad:v('localidad'),departamento:v('departamento'),metadatos:{capturado_en_cliente:new Date().toISOString(),zona_horaria:Intl.DateTimeFormat().resolvedOptions().timeZone||null,idioma:navigator.language||null,idiomas_navegador:navigator.languages||[],plataforma:navigator.platform||null,agente_usuario:navigator.userAgent||null,ancho_pantalla:screen.width||null,alto_pantalla:screen.height||null,ancho_ventana:window.innerWidth||null,alto_ventana:window.innerHeight||null},areas:selected('areas'),estudios:selected('estudios'),carreras:v('carreras'),holistica:v('holistica'),acreditacion:form.querySelector('input[name="acreditacion"]:checked')?.value||null,documentos:docInfo,foto_path:photoInfo?.path||null,experiencia:v('experiencia'),tecnicas:v('tecnicas'),motivacion:v('motivacion'),disponibilidad:v('disponibilidad'),modalidad:v('modalidad'),consentimiento:document.getElementById('consentimiento').checked};
+  const payload={nombre:v('nombre'),fecha_nacimiento:v('nacimiento'),email:v('email'),telefono:v('telefono'),localidad:v('localidad'),departamento:v('departamento'),postulaciones:selected('postulaciones'),metadatos:{capturado_en_cliente:new Date().toISOString(),zona_horaria:Intl.DateTimeFormat().resolvedOptions().timeZone||null,idioma:navigator.language||null,idiomas_navegador:navigator.languages||[],plataforma:navigator.platform||null,agente_usuario:navigator.userAgent||null,ancho_pantalla:screen.width||null,alto_pantalla:screen.height||null,ancho_ventana:window.innerWidth||null,alto_ventana:window.innerHeight||null},areas:selected('areas'),estudios:selected('estudios'),carreras:v('carreras'),holistica:v('holistica'),acreditacion:form.querySelector('input[name="acreditacion"]:checked')?.value||null,documentos:docInfo,foto_path:photoInfo?.path||null,experiencia:v('experiencia'),tecnicas:v('tecnicas'),motivacion:v('motivacion'),disponibilidad:v('disponibilidad'),modalidad:v('modalidad'),consentimiento:document.getElementById('consentimiento').checked};
   const {error}=await db.from('audip_solicitudes').insert(payload);if(error)throw error;
   form.reset();statusEl.textContent='¡Solicitud recibida correctamente! El equipo administrativo evaluará tu postulación.';statusEl.style.color='#7ee7b2';
  }catch(err){console.error(err);if(uploadedPaths.length){const {error:cleanupError}=await db.storage.from('audip-solicitudes').remove(uploadedPaths);if(cleanupError)console.error('No se pudieron limpiar archivos temporales:',cleanupError);}uploadedPaths.length=0;statusEl.textContent='No se pudo enviar la solicitud: '+(err.message||'Error de conexión')+'. Intentá nuevamente.';statusEl.style.color='#ffb6c1';}
