@@ -18,7 +18,7 @@ form{display:grid;gap:18px}.section{background:linear-gradient(145deg,#0d1b2e,#0
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.field{min-width:0}.field.full{grid-column:1/-1}label{display:block;font-size:.88rem;color:#c9d9e9;margin:0 0 7px}input,select,textarea{width:100%;min-height:46px;border:1px solid #294867;border-radius:10px;background:#06101e;color:var(--text);padding:11px 12px;font:inherit;outline:none}input:focus,select:focus,textarea:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #22baff20}textarea{min-height:110px;resize:vertical}input[type=file]{padding:9px;font-size:.88rem}.hint{font-size:.78rem;color:var(--muted);margin-top:5px}.choices{display:flex;flex-wrap:wrap;gap:10px}.choice{display:flex;align-items:center;gap:8px;background:#081629;border:1px solid #294867;border-radius:10px;padding:10px 12px;flex:1 1 150px}.choice input{width:17px;min-height:17px;accent-color:var(--blue)}
 .actions{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;text-align:center}.primary{border:0;border-radius:12px;padding:14px 24px;background:linear-gradient(100deg,#0877ef,#00a9db);color:white;font-weight:800;font-size:1rem;cursor:pointer;box-shadow:0 8px 22px #008cff35}.primary:disabled{opacity:.55;cursor:not-allowed}.status{color:var(--muted);font-size:.82rem;max-width:520px;text-align:center;margin:0 auto}
 footer{padding:30px 0 44px;text-align:center;color:#8199b2;font-size:.82rem}.admin{display:inline-block;margin-top:8px;color:#8cbbe0;text-decoration:none}
-.field-check{font-size:.78rem;margin-top:6px;min-height:1.2em;color:var(--muted)}.field-check.error{color:#ff9eaa}.field-check.ok{color:#7ee7b2}
+.field-check{font-size:.78rem;margin-top:6px;min-height:1.2em;color:var(--muted)}.field-check.error{color:#ff9eaa}.field-check.ok{color:#7ee7b2}.captcha-wrap{display:flex;justify-content:center;width:100%;margin:8px auto 2px;min-height:65px}
 @media(max-width:640px){.wrap{width:min(100% - 22px,1040px)}header{padding-top:10px}.banner{aspect-ratio:2/1;border-radius:11px}nav{padding:13px 2px 18px}.brand{font-size:.82rem}.navlink{padding:8px 12px;font-size:.82rem}.hero{padding:15px 0 24px}.hero p{font-size:.94rem}.grid{grid-template-columns:1fr;gap:13px}.field.full{grid-column:auto}.section{border-radius:14px;padding:16px}.section h2{font-size:1.03rem}.actions{align-items:stretch}.primary{width:100%;min-height:50px}.status{max-width:none}.choice{flex-basis:100%}}
 
 .admin-panel{display:none;margin:24px 0 34px}.admin-panel.visible{display:block}.admin-toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}.admin-toolbar input,.admin-toolbar select{max-width:260px}.admin-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}.admin-table{width:100%;border-collapse:collapse;min-width:720px;font-size:.9rem}.admin-table th,.admin-table td{padding:12px;border-bottom:1px solid var(--line);text-align:left}.admin-table th{color:#9fdfff;background:#081629}.admin-actions{display:flex;gap:8px;flex-wrap:wrap}.secondary{border:1px solid #2b608e;border-radius:9px;background:#0b2744;color:#dff4ff;padding:9px 12px;cursor:pointer}.danger{border-color:#8a3c4b;color:#ffc7cf}.admin-detail{margin-top:16px;padding:16px;background:#071629;border:1px solid var(--line);border-radius:12px;display:none}.admin-detail.open{display:block}.admin-detail dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.admin-detail dt{color:#88abc9;font-size:.8rem}.admin-detail dd{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}.file-links a{display:inline-block;margin:4px 10px 4px 0;color:#74d9ff}@media(max-width:640px){.admin-toolbar input,.admin-toolbar select{max-width:none;width:100%}.admin-detail dl{grid-template-columns:1fr}}
@@ -70,7 +70,7 @@ footer{padding:30px 0 44px;text-align:center;color:#8199b2;font-size:.82rem}.adm
 <div class="field"><label for="modalidad">Modalidad de participación</label><select id="modalidad" name="modalidad"><option value="">Seleccionar</option><option>Presencial</option><option>Remota</option><option>Ambas</option></select></div>
 </div></section>
 <section class="section"><h2><span class="num">06</span> Confirmación</h2><label class="choice"><input type="checkbox" id="consentimiento" required> Confirmo que los datos proporcionados son correctos y autorizo su uso para evaluar mi solicitud de ingreso. *</label></section>
-<div class="actions"><button class="primary" type="submit">Enviar solicitud</button><p class="status" id="estado">Tus datos y documentos serán tratados de forma confidencial. Los campos marcados con * son obligatorios.</p></div>
+<div class="actions"><div class="captcha-wrap"><div id="turnstile-widget"></div></div><button class="primary" type="submit">Enviar solicitud</button><p class="status" id="estado">Tus datos y documentos serán tratados de forma confidencial. Los campos marcados con * son obligatorios.</p></div>
 </form>
 
 </main>
@@ -147,6 +147,23 @@ async function uploadPrivate(file,kind){
  uploadedPaths.push(path);
  return {path,name:file.name,type:file.type,size:file.size};
 }
+let turnstileWidgetId=null;
+let turnstileToken='';
+let turnstileReady=false;
+window.onloadTurnstileCallback=()=>{
+  if(!window.turnstile)return;
+  turnstileWidgetId=window.turnstile.render('#turnstile-widget',{
+    sitekey:'0x4AAAAAAHAG_3lkzRofc1m-',
+    theme:'dark',
+    callback:token=>{turnstileToken=token;turnstileReady=true;},
+    'expired-callback':()=>{turnstileToken='';turnstileReady=false;},
+    'error-callback':()=>{turnstileToken='';turnstileReady=false;statusEl.textContent='No se pudo cargar la verificación de seguridad. Recargá la página.';}
+  });
+};
+const turnstileScript=document.createElement('script');
+turnstileScript.src='https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onloadTurnstileCallback&render=explicit';
+turnstileScript.async=true;turnstileScript.defer=true;document.head.appendChild(turnstileScript);
+
 form.addEventListener('submit',async e=>{
  e.preventDefault();if(!form.reportValidity())return;
  if(!selected('postulaciones').length){statusEl.textContent='Seleccioná al menos una opción: AUDIP, RENOU o ambas.';statusEl.style.color='#ffb6c1';form.querySelector('input[name="postulaciones"]').focus();return;}
@@ -154,26 +171,36 @@ form.addEventListener('submit',async e=>{
  const duplicateEmail=await checkDuplicateField('email');
  const duplicatePhone=await checkDuplicateField('phone');
  if(duplicateEmail||duplicatePhone){statusEl.textContent='Ya existe una solicitud con ese correo o celular. Revisá los campos señalados.';statusEl.style.color='#ffb6c1';(duplicateEmail?emailInput:phoneInput).focus();return;}
- const submit=form.querySelector('[type="submit"]');submit.disabled=true;statusEl.textContent='Enviando solicitud…';
+ if(!turnstileToken){statusEl.textContent='Completá la verificación de seguridad antes de enviar.';statusEl.style.color='#ffb6c1';document.getElementById('turnstile-widget').scrollIntoView({behavior:'smooth',block:'center'});return;}
+ const submit=form.querySelector('[type="submit"]');submit.disabled=true;statusEl.textContent='Enviando solicitud…';statusEl.style.color='';
+ let uploadedPaths=[];
  try{
   const photo=form.elements.foto.files[0],docs=Array.from(form.elements.documentos.files||[]),files=[...(photo?[photo]:[]),...docs];
   if(files.some(f=>!['image/jpeg','image/png','image/webp','application/pdf'].includes(f.type)))throw new Error('Solo se admiten imágenes JPG, PNG, WebP y documentos PDF.');
   if(files.some(f=>f.size>10*1024*1024))throw new Error('Cada archivo debe pesar como máximo 10 MB.');
-  const photoInfo=photo?await uploadPrivate(photo,'foto'):null,docInfo=[];
-  for(const file of docs)docInfo.push(await uploadPrivate(file,'documento'));
   const v=name=>form.elements[name]?.value?.trim()||null;
-  const payload={nombre:v('nombre'),fecha_nacimiento:v('nacimiento'),email:v('email'),telefono:v('telefono'),localidad:v('localidad'),departamento:v('departamento'),postulaciones:selected('postulaciones'),metadatos:{capturado_en_cliente:new Date().toISOString(),zona_horaria:Intl.DateTimeFormat().resolvedOptions().timeZone||null,idioma:navigator.language||null,idiomas_navegador:navigator.languages||[],plataforma:navigator.platform||null,agente_usuario:navigator.userAgent||null,ancho_pantalla:screen.width||null,alto_pantalla:screen.height||null,ancho_ventana:window.innerWidth||null,alto_ventana:window.innerHeight||null},areas:selected('areas'),estudios:selected('estudios'),carreras:v('carreras'),holistica:v('holistica'),acreditacion:form.querySelector('input[name="acreditacion"]:checked')?.value||null,documentos:docInfo,foto_path:photoInfo?.path||null,experiencia:v('experiencia'),tecnicas:v('tecnicas'),motivacion:v('motivacion'),disponibilidad:v('disponibilidad'),modalidad:v('modalidad'),consentimiento:document.getElementById('consentimiento').checked};
-  const {error}=await db.from('audip_solicitudes').insert(payload);if(error)throw error;
-  uploadedPaths.length=0;
-  form.reset();statusEl.textContent='¡Solicitud recibida correctamente! El equipo administrativo evaluará tu postulación.';statusEl.style.color='#7ee7b2';
- }catch(err){console.error(err);if(uploadedPaths.length){const {error:cleanupError}=await db.storage.from('audip-solicitudes').remove(uploadedPaths);if(cleanupError)console.error('No se pudieron limpiar archivos temporales:',cleanupError);}uploadedPaths.length=0;
-  if(err?.code==='23505' || /audip_solicitudes_email_unique|duplicate key value violates unique constraint/i.test(err?.message||'')){
-   statusEl.textContent='Ya existe una solicitud registrada con ese correo o celular. No es necesario enviarla nuevamente. Si necesitás corregir o actualizar tus datos, comunicate con el equipo administrativo.';
-  }else{
-   statusEl.textContent='No se pudo enviar la solicitud: '+(err.message||'Error de conexión')+'. Intentá nuevamente.';
-  }
-  statusEl.style.color='#ffb6c1';}
- finally{submit.disabled=false;}
-});
+  const payload={nombre:v('nombre'),fecha_nacimiento:v('nacimiento'),email:v('email'),telefono:v('telefono'),localidad:v('localidad'),departamento:v('departamento'),postulaciones:selected('postulaciones'),metadatos:{capturado_en_cliente:new Date().toISOString(),zona_horaria:Intl.DateTimeFormat().resolvedOptions().timeZone||null,idioma:navigator.language||null,idiomas_navegador:navigator.languages||[],plataforma:navigator.platform||null,agente_usuario:navigator.userAgent||null,ancho_pantalla:screen.width||null,alto_pantalla:screen.height||null,ancho_ventana:window.innerWidth||null,alto_ventana:window.innerHeight||null},areas:selected('areas'),estudios:selected('estudios'),carreras:v('carreras'),holistica:v('holistica'),acreditacion:form.querySelector('input[name="acreditacion"]:checked')?.value||null,experiencia:v('experiencia'),tecnicas:v('tecnicas'),motivacion:v('motivacion'),disponibilidad:v('disponibilidad'),modalidad:v('modalidad'),consentimiento:document.getElementById('consentimiento').checked};
+  const data=new FormData();
+  data.append('payload',JSON.stringify(payload));
+  data.append('cf-turnstile-response',turnstileToken);
+  if(photo)data.append('foto',photo,photo.name);
+  for(const file of docs)data.append('documentos',file,file.name);
+  const response=await fetch(SUPABASE_URL+'/functions/v1/audip-submit-solicitud',{method:'POST',headers:{'apikey':SUPABASE_KEY},body:data});
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(result.error||'No se pudo validar o registrar la solicitud.');
+  form.reset();
+  emailExists=false;phoneExists=false;setFieldCheck(emailCheck,'');setFieldCheck(phoneCheck,'');
+  turnstileToken='';turnstileReady=false;
+  if(window.turnstile&&turnstileWidgetId!==null)window.turnstile.reset(turnstileWidgetId);
+  statusEl.textContent='¡Solicitud recibida correctamente! El equipo administrativo evaluará tu postulación.';statusEl.style.color='#7ee7b2';
+ }catch(err){
+  console.error(err);
+  turnstileToken='';turnstileReady=false;
+  if(window.turnstile&&turnstileWidgetId!==null)window.turnstile.reset(turnstileWidgetId);
+  if(err?.message?.includes('Ya existe una solicitud'))statusEl.textContent=err.message;
+  else statusEl.textContent='No se pudo enviar la solicitud: '+(err.message||'Error de conexión')+'. Intentá nuevamente.';
+  statusEl.style.color='#ffb6c1';
+ }finally{submit.disabled=false;}
+});;
 </script></body>
 </html>
